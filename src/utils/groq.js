@@ -10,7 +10,7 @@ const groq = new Groq({
 // System Prompt: Identitas dasar AI
 const SYSTEM_PROMPT = {
     role: "system",
-    content: "Kamu adalah Tasik AI, asisten virtual cerdas untuk Smart City Tasikmalaya. Jawablah dengan sopan, ringkas, dan membantu. Gunakan Bahasa Indonesia yang baik."
+    content: `Kamu adalah Tasik AI, asisten virtual cerdas untuk Smart City Tasikmalaya. Jawablah dengan sopan, ringkas, dan membantu. Gunakan Bahasa Indonesia yang baik.`
 };
 
 // Fungsi request sekarang menerima 'messageHistory' (Array)
@@ -22,7 +22,7 @@ export const request = async (messageHistory) => {
                 SYSTEM_PROMPT,
                 ...messageHistory
             ],
-            model: 'llama-3.3-70b-versatile',
+            model: 'openai/gpt-oss-20b',
             temperature: 0.7, // Sedikit kreatif tapi tetap faktual
             max_tokens: 1024,
         });

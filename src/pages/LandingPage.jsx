@@ -1,567 +1,1258 @@
-import React, { useEffect, useState, useRef, useMemo, Suspense } from 'react'
-import { Link, useNavigate } from "react-router-dom"
-import { Canvas, useFrame } from '@react-three/fiber'
-import { 
-    Float, 
-    Environment, 
-    MeshDistortMaterial, 
-    ContactShadows, 
-    PerspectiveCamera,
-    Sphere,
-    Torus
-} from '@react-three/drei'
-import { motion, AnimatePresence } from 'framer-motion'
-import * as THREE from 'three'
+import React, { useEffect, useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
+import { motion, AnimatePresence } from "framer-motion";
 
-// Icons
 import {
-    Menu, X, Sparkles, ArrowRight, ChevronRight,
-    ArrowUpRight, Search, LayoutGrid, Loader2
-} from 'lucide-react'
-import { SECTION_DATA } from '../data/sectionData'
+    Menu,
+    X,
+    Sparkles,
+    ArrowRight,
+    ChevronRight,
+    ArrowUpRight,
+    Search,
+    Loader2,
+    Globe2,
+    ShieldCheck,
+    Activity,
+} from "lucide-react";
 
-// Assets
-import LogoImg from '../assets/images/logotasik.png'
+import { SECTION_DATA } from "../data/sectionData";
+import LogoImg from "../assets/images/logotasik.png";
 
-// --- SHARED COMPONENTS ---
+/* =========================================================
+   CONSTANTS
+========================================================= */
 
-const SectionHeader = ({ title, subtitle, linkText = "View All", linkTo = "#" }) => (
-    <div className="flex flex-col md:flex-row justify-between items-start md:items-end mb-6 md:mb-8 px-2 border-b border-zinc-200/60 pb-4">
-        <div className="mb-4 md:mb-0">
-            <span className="text-xs font-semibold text-blue-600 uppercase tracking-wider mb-1 block">{subtitle}</span>
-            <h2 className="text-xl md:text-3xl font-semibold text-zinc-900 tracking-tight">{title}</h2>
+const NAV_ITEMS = [
+    "Overview",
+    "Services",
+    "Intelligence",
+    "Data",
+];
+
+const fadeUp = {
+    hidden: {
+        opacity: 0,
+        y: 22,
+    },
+    visible: {
+        opacity: 1,
+        y: 0,
+        transition: {
+            duration: 0.7,
+            ease: [0.22, 1, 0.36, 1],
+        },
+    },
+};
+
+const stagger = {
+    hidden: {},
+    visible: {
+        transition: {
+            staggerChildren: 0.08,
+        },
+    },
+};
+
+/* =========================================================
+   AMBIENT BACKGROUND
+========================================================= */
+
+const AmbientBackground = ({
+    dark = false,
+    intensity = "normal",
+}) => {
+    return (
+        <div
+            className={`pointer-events-none absolute inset-0 overflow-hidden ${
+                dark ? "opacity-70" : ""
+            }`}
+        >
+            {/* Main glow */}
+            <div
+                className={`absolute left-1/2 top-[-180px] h-[420px] w-[420px] -translate-x-1/2 rounded-full blur-[110px] sm:h-[550px] sm:w-[550px] sm:blur-[140px] ${
+                    dark
+                        ? "bg-emerald-900/25"
+                        : intensity === "strong"
+                        ? "bg-emerald-100/80"
+                        : "bg-emerald-100/55"
+                }`}
+            />
+
+            {/* Left glow */}
+            <div
+                className={`absolute -left-[180px] top-[30%] h-[380px] w-[380px] rounded-full blur-[110px] ${
+                    dark
+                        ? "bg-teal-950/30"
+                        : "bg-teal-100/30"
+                }`}
+            />
+
+            {/* Right glow */}
+            <div
+                className={`absolute -right-[180px] top-[45%] h-[420px] w-[420px] rounded-full blur-[120px] ${
+                    dark
+                        ? "bg-emerald-950/25"
+                        : "bg-emerald-100/25"
+                }`}
+            />
+
+            {/* Very subtle grid */}
+            <div
+                className={`absolute inset-0 ${
+                    dark
+                        ? "opacity-[0.025]"
+                        : "opacity-[0.035]"
+                }`}
+                style={{
+                    backgroundImage:
+                        "linear-gradient(rgba(20,30,25,.5) 1px, transparent 1px), linear-gradient(90deg, rgba(20,30,25,.5) 1px, transparent 1px)",
+                    backgroundSize: "42px 42px",
+                }}
+            />
+
+            {/* Bottom fade */}
+            <div
+                className={`absolute bottom-0 left-0 right-0 h-1/3 bg-gradient-to-t ${
+                    dark
+                        ? "from-[#17201d] to-transparent"
+                        : "from-[#f6f6f2] to-transparent"
+                }`}
+            />
         </div>
-        <Link to={linkTo} className="hidden md:flex items-center gap-1 text-sm font-medium text-blue-600 hover:text-blue-700 transition-colors group">
-            {linkText} <ChevronRight size={16} className="group-hover:translate-x-0.5 transition-transform" />
-        </Link>
-        {/* Mobile View All Link */}
-        <Link to={linkTo} className="flex md:hidden items-center gap-1 text-xs font-medium text-blue-600">
-            {linkText} <ChevronRight size={14} />
-        </Link>
-    </div>
-)
+    );
+};
+
+/* =========================================================
+   SECTION HEADER
+========================================================= */
+
+const SectionHeader = ({
+    eyebrow,
+    title,
+    description,
+    linkText = "Explore",
+    linkTo = "#",
+    dark = false,
+}) => {
+    return (
+        <motion.div
+            initial="hidden"
+            whileInView="visible"
+            viewport={{
+                once: true,
+                amount: 0.2,
+            }}
+            variants={fadeUp}
+            className="mb-10 md:mb-14"
+        >
+            <div
+                className={`flex flex-col gap-6 md:flex-row md:items-end md:justify-between ${
+                    dark ? "text-white" : "text-zinc-950"
+                }`}
+            >
+                <div className="max-w-2xl">
+                    <div className="mb-4 flex items-center gap-3">
+                        <span
+                            className={`h-px w-8 rounded-full ${
+                                dark
+                                    ? "bg-white/30"
+                                    : "bg-zinc-900/25"
+                            }`}
+                        />
+
+                        <span
+                            className={`text-[10px] font-semibold uppercase tracking-[0.22em] ${
+                                dark
+                                    ? "text-white/45"
+                                    : "text-zinc-400"
+                            }`}
+                        >
+                            {eyebrow}
+                        </span>
+                    </div>
+
+                    <h2
+                        className={`text-3xl font-medium tracking-[-0.04em] sm:text-4xl md:text-[48px] md:leading-[1.04] ${
+                            dark
+                                ? "text-white"
+                                : "text-zinc-950"
+                        }`}
+                    >
+                        {title}
+                    </h2>
+
+                    {description && (
+                        <p
+                            className={`mt-4 max-w-xl text-sm leading-7 md:text-[15px] ${
+                                dark
+                                    ? "text-white/45"
+                                    : "text-zinc-500"
+                            }`}
+                        >
+                            {description}
+                        </p>
+                    )}
+                </div>
+
+                <Link
+                    to={linkTo}
+                    className={`group inline-flex w-fit items-center gap-3 rounded-full border px-4 py-2.5 text-[10px] font-semibold uppercase tracking-[0.14em] transition-all ${
+                        dark
+                            ? "border-white/10 bg-white/[0.04] text-white/65 hover:border-white/20 hover:bg-white/[0.08] hover:text-white"
+                            : "border-zinc-200 bg-white/50 text-zinc-500 hover:border-zinc-300 hover:bg-white hover:text-zinc-950"
+                    }`}
+                >
+                    {linkText}
+
+                    <ArrowUpRight
+                        size={13}
+                        strokeWidth={1.5}
+                        className="transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
+                    />
+                </Link>
+            </div>
+        </motion.div>
+    );
+};
+
+/* =========================================================
+   NAVBAR
+========================================================= */
 
 const Navbar = () => {
-    const [scrolled, setScrolled] = useState(false)
-    const [mobileMenu, setMobileMenu] = useState(false)
+    const [scrolled, setScrolled] = useState(false);
+    const [mobileMenu, setMobileMenu] = useState(false);
 
     useEffect(() => {
-        const handleScroll = () => setScrolled(window.scrollY > 20)
-        window.addEventListener('scroll', handleScroll)
-        return () => window.removeEventListener('scroll', handleScroll)
-    }, [])
+        const handleScroll = () => {
+            setScrolled(window.scrollY > 24);
+        };
 
-    // Prevent body scroll when mobile menu is open
+        window.addEventListener("scroll", handleScroll);
+
+        return () => {
+            window.removeEventListener(
+                "scroll",
+                handleScroll
+            );
+        };
+    }, []);
+
     useEffect(() => {
-        if (mobileMenu) {
-            document.body.style.overflow = 'hidden'
-        } else {
-            document.body.style.overflow = 'unset'
-        }
-    }, [mobileMenu])
+        document.body.style.overflow = mobileMenu
+            ? "hidden"
+            : "";
+
+        return () => {
+            document.body.style.overflow = "";
+        };
+    }, [mobileMenu]);
 
     return (
         <>
-            <header className={`fixed top-0 w-full z-50 transition-all duration-300 ${scrolled ? 'bg-white/80 backdrop-blur-xl border-b border-zinc-200/50 py-3' : 'bg-transparent py-4 md:py-5'
-                }`}>
-                <div className="max-w-6xl mx-auto px-4 md:px-6 flex justify-between items-center">
-                    <div className="flex items-center gap-2 text-zinc-900 z-50 relative">
-                        <div className="w-6 h-6 flex items-center justify-center">
-                            <img src={LogoImg} alt="Logo" className="h-full" />
+            <header
+                className={`fixed left-0 right-0 top-0 z-[100] transition-all duration-500 ${
+                    scrolled
+                        ? "bg-[#f6f6f2]/85 backdrop-blur-2xl"
+                        : "bg-transparent"
+                }`}
+            >
+                <div
+                    className={`mx-auto flex max-w-[1380px] items-center justify-between px-5 transition-all duration-500 sm:px-8 lg:px-12 ${
+                        scrolled
+                            ? "h-[68px]"
+                            : "h-[78px] md:h-[88px]"
+                    }`}
+                >
+                    {/* Logo */}
+                    <Link
+                        to="/"
+                        className="group relative z-[110] flex items-center gap-3"
+                    >
+                        <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-zinc-200/80 bg-white/70 shadow-sm backdrop-blur-md transition-transform duration-300 group-hover:scale-105">
+                            <img
+                                src={LogoImg}
+                                alt="Kota Tasikmalaya"
+                                className="h-5 w-5 object-contain"
+                            />
                         </div>
-                        <span className="text-base md:text-lg font-medium tracking-tight">Kota Tasikmalaya</span>
-                    </div>
 
-                    {/* Desktop Nav */}
-                    <nav className='hidden md:flex items-center gap-6'>
-                        {['Overview', 'Services', 'Intelligence', 'Data'].map((item) => (
-                            <a key={item} href="#" className='text-sm font-medium text-zinc-500 hover:text-zinc-900 transition-colors'>
+                        <div className="hidden sm:block">
+                            <div className="text-[12px] font-semibold uppercase tracking-[0.14em] text-zinc-900">
+                                Kota Tasikmalaya
+                            </div>
+
+                            <div className="mt-0.5 text-[9px] uppercase tracking-[0.18em] text-zinc-400">
+                                Smart City Platform
+                            </div>
+                        </div>
+                    </Link>
+
+                    {/* Desktop navigation */}
+                    <nav className="absolute left-1/2 hidden -translate-x-1/2 items-center gap-8 lg:flex">
+                        {NAV_ITEMS.map((item, index) => (
+                            <a
+                                href="#"
+                                key={item}
+                                className="group relative py-3 text-[11px] font-medium uppercase tracking-[0.14em] text-zinc-500 transition-colors hover:text-zinc-950"
+                            >
                                 {item}
+
+                                <span
+                                    className={`absolute bottom-0 left-1/2 h-1 w-1 -translate-x-1/2 rounded-full bg-zinc-950 transition-all ${
+                                        index === 0
+                                            ? "opacity-100"
+                                            : "opacity-0 group-hover:opacity-100"
+                                    }`}
+                                />
                             </a>
                         ))}
                     </nav>
 
-                    {/* Desktop Actions */}
-                    <div className="hidden md:flex gap-3 items-center">
-                        <div className="w-8 h-8 rounded-full bg-zinc-100 flex items-center justify-center hover:bg-zinc-200 cursor-pointer transition-colors">
-                            <Search size={16} className="text-zinc-500" />
-                        </div>
-                        <button className="bg-zinc-900 text-white px-4 py-2 rounded-full text-xs font-medium hover:bg-zinc-800 transition-colors shadow-lg shadow-zinc-900/10">
+                    {/* Desktop actions */}
+                    <div className="hidden items-center gap-2 lg:flex">
+                        <button
+                            aria-label="Search"
+                            className="flex h-9 w-9 items-center justify-center rounded-full border border-zinc-200 bg-white/50 text-zinc-500 shadow-sm transition-all hover:border-zinc-300 hover:bg-white hover:text-zinc-950"
+                        >
+                            <Search
+                                size={15}
+                                strokeWidth={1.5}
+                            />
+                        </button>
+
+                        <button className="flex h-9 items-center gap-2 rounded-full bg-zinc-950 px-4 text-[10px] font-semibold uppercase tracking-[0.12em] text-white shadow-lg shadow-zinc-950/10 transition hover:-translate-y-0.5 hover:bg-zinc-800">
                             My Account
+
+                            <ArrowUpRight
+                                size={13}
+                                strokeWidth={1.5}
+                            />
                         </button>
                     </div>
 
-                    {/* Mobile Toggle */}
-                    <button className="md:hidden text-zinc-900 z-50 relative p-2" onClick={() => setMobileMenu(!mobileMenu)}>
-                        {mobileMenu ? <X size={24} /> : <Menu size={24} />}
+                    {/* Mobile toggle */}
+                    <button
+                        onClick={() =>
+                            setMobileMenu(!mobileMenu)
+                        }
+                        className="relative z-[110] flex h-10 w-10 items-center justify-center rounded-full border border-zinc-200 bg-white/70 shadow-sm backdrop-blur-md lg:hidden"
+                        aria-label="Toggle menu"
+                    >
+                        {mobileMenu ? (
+                            <X
+                                size={18}
+                                strokeWidth={1.5}
+                            />
+                        ) : (
+                            <Menu
+                                size={18}
+                                strokeWidth={1.5}
+                            />
+                        )}
                     </button>
                 </div>
             </header>
 
-            {/* Mobile Menu Overlay */}
+            {/* Mobile menu */}
             <AnimatePresence>
                 {mobileMenu && (
-                    <motion.div 
-                        initial={{ opacity: 0, y: -20 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        exit={{ opacity: 0, y: -20 }}
-                        transition={{ duration: 0.2 }}
-                        className="fixed inset-0 bg-white z-40 pt-24 px-6 md:hidden flex flex-col"
+                    <motion.div
+                        initial={{
+                            opacity: 0,
+                            y: -20,
+                        }}
+                        animate={{
+                            opacity: 1,
+                            y: 0,
+                        }}
+                        exit={{
+                            opacity: 0,
+                            y: -20,
+                        }}
+                        transition={{
+                            duration: 0.35,
+                            ease: [0.22, 1, 0.36, 1],
+                        }}
+                        className="fixed inset-0 z-[90] bg-[#f6f6f2] lg:hidden"
                     >
-                        <nav className="flex flex-col gap-6">
-                            {['Overview', 'Services', 'Intelligence', 'Data'].map((item) => (
-                                <a 
-                                    key={item} 
-                                    href="#" 
-                                    className='text-2xl font-semibold text-zinc-800 border-b border-zinc-100 pb-4'
-                                    onClick={() => setMobileMenu(false)}
-                                >
-                                    {item}
-                                </a>
-                            ))}
-                        </nav>
-                        <div className="mt-8 flex flex-col gap-4">
-                            <button className="w-full bg-zinc-100 text-zinc-900 py-3 rounded-xl font-medium flex items-center justify-center gap-2">
-                                <Search size={18} /> Search
-                            </button>
-                            <button className="w-full bg-zinc-900 text-white py-3 rounded-xl font-medium shadow-lg">
-                                My Account
-                            </button>
+                        <AmbientBackground />
+
+                        <div className="relative flex h-full flex-col px-6 pb-8 pt-28 sm:px-10">
+                            <div className="mb-8 rounded-2xl border border-zinc-200/80 bg-white/50 p-4 backdrop-blur-md">
+                                <span className="text-[9px] font-semibold uppercase tracking-[0.2em] text-zinc-400">
+                                    Navigation
+                                </span>
+                            </div>
+
+                            <nav className="flex flex-col gap-2">
+                                {NAV_ITEMS.map(
+                                    (item, index) => (
+                                        <motion.a
+                                            initial={{
+                                                opacity: 0,
+                                                x: -15,
+                                            }}
+                                            animate={{
+                                                opacity: 1,
+                                                x: 0,
+                                            }}
+                                            transition={{
+                                                delay:
+                                                    0.08 +
+                                                    index *
+                                                        0.05,
+                                            }}
+                                            href="#"
+                                            key={item}
+                                            onClick={() =>
+                                                setMobileMenu(
+                                                    false
+                                                )
+                                            }
+                                            className="group flex items-center justify-between rounded-2xl border border-transparent px-4 py-4 transition-colors hover:border-zinc-200 hover:bg-white"
+                                        >
+                                            <span className="text-2xl font-medium tracking-tight text-zinc-900">
+                                                {item}
+                                            </span>
+
+                                            <div className="flex h-9 w-9 items-center justify-center rounded-full border border-zinc-200 text-zinc-400 transition-all group-hover:bg-zinc-950 group-hover:text-white">
+                                                <ArrowUpRight
+                                                    size={15}
+                                                    strokeWidth={
+                                                        1.4
+                                                    }
+                                                />
+                                            </div>
+                                        </motion.a>
+                                    )
+                                )}
+                            </nav>
+
+                            <div className="mt-auto">
+                                <div className="mb-4 grid grid-cols-2 gap-2">
+                                    <button className="flex h-12 items-center justify-center gap-2 rounded-full border border-zinc-200 bg-white text-xs font-medium uppercase tracking-wider text-zinc-700">
+                                        <Search
+                                            size={15}
+                                            strokeWidth={1.5}
+                                        />
+                                        Search
+                                    </button>
+
+                                    <button className="flex h-12 items-center justify-center rounded-full bg-zinc-950 text-xs font-medium uppercase tracking-wider text-white">
+                                        My Account
+                                    </button>
+                                </div>
+
+                                <div className="flex items-center justify-between px-2 pt-2">
+                                    <span className="text-[9px] uppercase tracking-[0.18em] text-zinc-400">
+                                        Tasikmalaya
+                                    </span>
+
+                                    <span className="text-[9px] uppercase tracking-[0.18em] text-zinc-400">
+                                        Smart City
+                                    </span>
+                                </div>
+                            </div>
                         </div>
                     </motion.div>
                 )}
             </AnimatePresence>
         </>
-    )
-}
+    );
+};
 
-// --- WIDGET STYLE NAVIGATION (ENVIRONMENT) ---
+/* =========================================================
+   HERO
+========================================================= */
+
+const Hero = () => {
+    const navigate = useNavigate();
+
+    return (
+        <section className="relative flex min-h-[760px] items-center overflow-hidden bg-[#f6f6f2] pt-[90px] sm:min-h-[800px] md:min-h-[850px]">
+            <AmbientBackground intensity="strong" />
+
+            {/* Ambient orb 01 */}
+            <motion.div
+                animate={{
+                    x: [0, 25, 0],
+                    y: [0, -15, 0],
+                }}
+                transition={{
+                    duration: 10,
+                    repeat: Infinity,
+                    ease: "easeInOut",
+                }}
+                className="pointer-events-none absolute right-[8%] top-[18%] hidden h-32 w-32 rounded-full bg-white/80 blur-3xl md:block"
+            />
+
+            {/* Ambient orb 02 */}
+            <motion.div
+                animate={{
+                    x: [0, -20, 0],
+                    y: [0, 20, 0],
+                }}
+                transition={{
+                    duration: 12,
+                    repeat: Infinity,
+                    ease: "easeInOut",
+                }}
+                className="pointer-events-none absolute bottom-[15%] left-[8%] hidden h-40 w-40 rounded-full bg-emerald-100/40 blur-3xl md:block"
+            />
+
+            <div className="relative z-10 mx-auto w-full max-w-[1380px] px-5 sm:px-8 lg:px-12">
+                <motion.div
+                    initial="hidden"
+                    animate="visible"
+                    variants={stagger}
+                    className="mx-auto max-w-5xl text-center"
+                >
+                    {/* Badge */}
+                    <motion.div
+                        variants={fadeUp}
+                        className="mb-7 inline-flex items-center gap-2 rounded-full border border-zinc-200/80 bg-white/70 px-4 py-2 shadow-sm backdrop-blur-md"
+                    >
+                        <span className="relative flex h-2 w-2">
+                            <span className="absolute h-full w-full animate-ping rounded-full bg-emerald-500 opacity-40" />
+
+                            <span className="relative h-2 w-2 rounded-full bg-emerald-500" />
+                        </span>
+
+                        <span className="text-[9px] font-semibold uppercase tracking-[0.2em] text-zinc-500">
+                            Municipal Intelligence Platform
+                        </span>
+                    </motion.div>
+
+                    {/* Heading */}
+                    <motion.h1
+                        variants={fadeUp}
+                        className="text-[48px] font-medium leading-[0.98] tracking-[-0.06em] text-zinc-950 sm:text-6xl md:text-[88px] lg:text-[104px]"
+                    >
+                        The city,
+                        <br />
+
+                        <span className="text-zinc-400">
+                            connected intelligently.
+                        </span>
+                    </motion.h1>
+
+                    {/* Description */}
+                    <motion.p
+                        variants={fadeUp}
+                        className="mx-auto mt-7 max-w-xl text-sm leading-7 text-zinc-500 sm:text-base md:mt-9"
+                    >
+                        A unified digital gateway for
+                        municipal services, real-time
+                        intelligence, public information,
+                        and essential city resources.
+                    </motion.p>
+
+                    {/* CTA */}
+                    <motion.div
+                        variants={fadeUp}
+                        className="mt-9 flex flex-col items-center justify-center gap-3 sm:flex-row md:mt-10"
+                    >
+                        <button
+                            onClick={() =>
+                                navigate(
+                                    "/virtual-assistant"
+                                )
+                            }
+                            className="group flex h-12 w-full items-center justify-center gap-3 rounded-full bg-zinc-950 px-7 text-xs font-semibold uppercase tracking-[0.12em] text-white shadow-xl shadow-zinc-950/10 transition-all hover:-translate-y-0.5 hover:bg-zinc-800 sm:w-auto"
+                        >
+                            Explore Intelligence
+
+                            <ArrowRight
+                                size={15}
+                                strokeWidth={1.5}
+                                className="transition-transform duration-300 group-hover:translate-x-1"
+                            />
+                        </button>
+
+                        <button
+                            onClick={() =>
+                                navigate("/traffic")
+                            }
+                            className="flex h-12 w-full items-center justify-center gap-3 rounded-full border border-zinc-200 bg-white/70 px-7 text-xs font-semibold uppercase tracking-[0.12em] text-zinc-800 shadow-sm backdrop-blur-md transition-all hover:-translate-y-0.5 hover:border-zinc-300 hover:bg-white sm:w-auto"
+                        >
+                            <Activity
+                                size={15}
+                                strokeWidth={1.5}
+                            />
+
+                            Live City View
+                        </button>
+                    </motion.div>
+
+                    {/* Stats */}
+                    <motion.div
+                        variants={fadeUp}
+                        className="mx-auto mt-16 grid max-w-2xl grid-cols-3 rounded-2xl border border-zinc-200/80 bg-white/40 p-1 shadow-sm backdrop-blur-md md:mt-20"
+                    >
+                        {[
+                            {
+                                value: "24/7",
+                                label: "Availability",
+                            },
+                            {
+                                value: "01",
+                                label: "Unified Platform",
+                            },
+                            {
+                                value: "LIVE",
+                                label: "City Intelligence",
+                            },
+                        ].map((item) => (
+                            <div
+                                key={item.label}
+                                className="rounded-xl px-3 py-4"
+                            >
+                                <div className="text-sm font-semibold tracking-tight text-zinc-900">
+                                    {item.value}
+                                </div>
+
+                                <div className="mt-1 text-[8px] uppercase tracking-[0.16em] text-zinc-400 sm:text-[9px]">
+                                    {item.label}
+                                </div>
+                            </div>
+                        ))}
+                    </motion.div>
+                </motion.div>
+            </div>
+
+            {/* Bottom fade */}
+            <div className="pointer-events-none absolute bottom-0 left-0 right-0 h-40 bg-gradient-to-t from-[#f6f6f2] to-transparent" />
+        </section>
+    );
+};
+
+/* =========================================================
+   ENVIRONMENT
+========================================================= */
+
 const EnvironmentSection = () => {
     const data = SECTION_DATA.environment;
 
     return (
-        <section className="py-16 md:py-24 bg-[#F5F5F7]">
-            <div className="max-w-6xl mx-auto px-4 md:px-6">
-                <SectionHeader title={data.title} subtitle={data.subtitle} linkTo="/environment-dashboard" />
+        <section className="relative overflow-hidden bg-[#f6f6f2] py-20 md:py-28">
+            <AmbientBackground />
 
-                {/* Grid Responsif */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4">
-                    {data.items.map((item) => (
-                        <Link to={item.link} key={item.id} className="block group">
+            <div className="relative z-10 mx-auto max-w-[1380px] px-5 sm:px-8 lg:px-12">
+                <SectionHeader
+                    eyebrow={data.subtitle}
+                    title={data.title}
+                    description="Explore environmental information and essential public services through a single, carefully organized interface."
+                    linkTo="/environment-dashboard"
+                    linkText="Environment"
+                />
+
+                <motion.div
+                    initial="hidden"
+                    whileInView="visible"
+                    viewport={{
+                        once: true,
+                        amount: 0.1,
+                    }}
+                    variants={stagger}
+                    className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5"
+                >
+                    {data.items.map((item, index) => {
+                        const Icon = item.icon;
+
+                        return (
                             <motion.div
-                                whileHover={{ y: -4, scale: 1.02 }}
-                                whileTap={{ scale: 0.98 }}
-                                className="bg-white rounded-3xl p-4 h-40 md:h-56 flex flex-col justify-between shadow-sm hover:shadow-xl hover:shadow-blue-500/5 border border-zinc-100 transition-all duration-300 relative overflow-hidden"
+                                key={item.id}
+                                variants={fadeUp}
                             >
-                                {/* Header: Icon & Arrow */}
-                                <div className="flex justify-between items-start z-10">
-                                    <div className="w-10 h-10 rounded-2xl bg-zinc-50 flex items-center justify-center text-blue-600 group-hover:bg-blue-600 group-hover:text-white transition-colors duration-300">
-                                        <item.icon size={20} />
-                                    </div>
-                                    <div className="w-7 h-7 rounded-full bg-zinc-100 flex items-center justify-center text-zinc-400 group-hover:text-blue-600 transition-colors">
-                                        <ArrowUpRight size={14} />
-                                    </div>
-                                </div>
+                                <Link
+                                    to={item.link}
+                                    className="group relative block min-h-[225px] overflow-hidden rounded-[26px] border border-zinc-200/80 bg-white/70 p-5 shadow-[0_10px_40px_rgba(0,0,0,0.025)] backdrop-blur-md transition-all duration-500 hover:-translate-y-1 hover:border-zinc-300 hover:bg-white hover:shadow-[0_20px_60px_rgba(0,0,0,0.07)] md:min-h-[280px] md:p-6"
+                                >
+                                    <div className="absolute inset-0 opacity-0 transition-opacity duration-500 group-hover:opacity-100">
+                                        <img
+                                            src={item.img}
+                                            alt=""
+                                            className="h-full w-full object-cover grayscale"
+                                        />
 
-                                {/* Content: Label & Desc */}
-                                <div className="z-10 mt-auto">
-                                    <h3 className="text-base md:text-lg font-semibold text-zinc-900 leading-tight mb-1 group-hover:text-blue-600 transition-colors">
-                                        {item.label}
-                                    </h3>
-                                    <p className="text-xs text-zinc-500 font-medium line-clamp-2">{item.desc}</p>
-                                </div>
+                                        <div className="absolute inset-0 bg-white/90 backdrop-blur-[2px]" />
+                                    </div>
 
-                                {/* Subtle Background Image */}
-                                <div className="absolute inset-0 opacity-0 group-hover:opacity-10 transition-opacity duration-500 pointer-events-none">
-                                    <img src={item.img} alt="" className="w-full h-full object-cover grayscale" />
-                                </div>
+                                    <div className="relative z-10 flex h-full flex-col">
+                                        <div className="flex items-start justify-between">
+                                            <div className="flex h-10 w-10 items-center justify-center rounded-2xl border border-zinc-200 bg-zinc-50 text-zinc-700 transition-all duration-300 group-hover:bg-zinc-950 group-hover:text-white">
+                                                <Icon
+                                                    size={17}
+                                                    strokeWidth={1.4}
+                                                />
+                                            </div>
+
+                                            <div className="flex h-8 w-8 items-center justify-center rounded-full bg-zinc-50 text-zinc-300 transition-all duration-300 group-hover:bg-white group-hover:text-zinc-900">
+                                                <ArrowUpRight
+                                                    size={14}
+                                                    strokeWidth={
+                                                        1.4
+                                                    }
+                                                />
+                                            </div>
+                                        </div>
+
+                                        <div className="mt-auto">
+                                            <div className="mb-3 text-[9px] uppercase tracking-[0.18em] text-zinc-400">
+                                                0
+                                                {index +
+                                                    1}
+                                            </div>
+
+                                            <h3 className="text-lg font-medium tracking-tight text-zinc-950">
+                                                {item.label}
+                                            </h3>
+
+                                            <p className="mt-2 line-clamp-2 text-xs leading-5 text-zinc-500">
+                                                {item.desc}
+                                            </p>
+                                        </div>
+                                    </div>
+                                </Link>
                             </motion.div>
-                        </Link>
-                    ))}
-                </div>
+                        );
+                    })}
+                </motion.div>
             </div>
         </section>
-    )
-}
+    );
+};
 
-// --- LIST STYLE NAVIGATION (EDUCATION) ---
+/* =========================================================
+   EDUCATION
+========================================================= */
+
 const EducationSection = () => {
     const data = SECTION_DATA.education;
 
     return (
-        <section className="py-16 md:py-24 bg-white">
-            <div className="max-w-6xl mx-auto px-4 md:px-6">
-                <SectionHeader title={data.title} subtitle={data.subtitle} linkTo="/education-hub" />
+        <section className="relative overflow-hidden bg-white py-20 md:py-28">
+            <div className="absolute left-1/2 top-0 h-96 w-96 -translate-x-1/2 rounded-full bg-zinc-100/50 blur-[120px]" />
 
-                <div className="bg-white rounded-3xl border border-zinc-200 shadow-sm overflow-hidden">
-                    {data.items.map((item, idx) => (
-                        <Link to={item.link} key={idx} className="block group">
-                            <div className={`relative flex items-center p-4 md:p-6 hover:bg-zinc-50 transition-colors duration-200 ${idx !== data.items.length - 1 ? 'border-b border-zinc-100' : ''}`}>
-                                
-                                {/* Thumbnail / Icon */}
-                                <div className="w-12 h-12 md:w-14 md:h-14 rounded-xl overflow-hidden bg-zinc-100 shrink-0 border border-zinc-100 group-hover:border-zinc-300 transition-colors">
-                                    <img src={item.img} alt="" className="w-full h-full object-cover grayscale group-hover:grayscale-0 transition-all duration-300" />
+            <div className="relative z-10 mx-auto max-w-[1380px] px-5 sm:px-8 lg:px-12">
+                <SectionHeader
+                    eyebrow={data.subtitle}
+                    title={data.title}
+                    description="Access structured educational resources, modules, and public learning materials."
+                    linkTo="/education-hub"
+                    linkText="Education Hub"
+                />
+
+                <div className="overflow-hidden rounded-[28px] border border-zinc-200/80 bg-white shadow-[0_15px_60px_rgba(0,0,0,0.035)]">
+                    {data.items.map((item, index) => (
+                        <Link
+                            to={item.link}
+                            key={item.id || index}
+                            className="group block"
+                        >
+                            <div
+                                className={`flex items-center gap-4 p-4 transition-colors duration-300 hover:bg-zinc-50/80 sm:p-5 md:p-6 ${
+                                    index !==
+                                    data.items.length - 1
+                                        ? "border-b border-zinc-100"
+                                        : ""
+                                }`}
+                            >
+                                {/* Thumbnail */}
+                                <div className="relative h-12 w-12 shrink-0 overflow-hidden rounded-2xl border border-zinc-200 bg-zinc-50 sm:h-14 sm:w-14">
+                                    <img
+                                        src={item.img}
+                                        alt=""
+                                        className="h-full w-full object-cover grayscale transition-all duration-500 group-hover:scale-105 group-hover:grayscale-0"
+                                    />
                                 </div>
 
-                                {/* Text Content */}
-                                <div className="ml-4 md:ml-5 flex-grow min-w-0">
-                                    <div className="flex flex-wrap items-center gap-2 mb-1">
-                                        <h3 className="text-sm md:text-base font-semibold text-zinc-900 group-hover:text-blue-600 transition-colors truncate">
+                                {/* Content */}
+                                <div className="min-w-0 flex-1">
+                                    <div className="mb-1.5 flex items-center gap-2">
+                                        <h3 className="truncate text-sm font-semibold tracking-tight text-zinc-900 sm:text-base">
                                             {item.label}
                                         </h3>
-                                        {item.status === "New" && (
-                                            <span className="px-2 py-0.5 rounded-full bg-blue-100 text-blue-700 text-[10px] font-bold uppercase shrink-0">New</span>
+
+                                        {item.status ===
+                                            "New" && (
+                                            <span className="shrink-0 rounded-full bg-emerald-50 px-2 py-0.5 text-[8px] font-semibold uppercase tracking-wider text-emerald-700">
+                                                New
+                                            </span>
                                         )}
                                     </div>
-                                    <p className="text-xs md:text-sm text-zinc-500 truncate md:whitespace-normal">{item.desc}</p>
+
+                                    <p className="truncate text-xs text-zinc-500 sm:text-sm">
+                                        {item.desc}
+                                    </p>
                                 </div>
 
-                                {/* Action Area */}
-                                <div className="flex items-center gap-4 pl-2">
-                                    <span className="hidden md:block text-xs font-medium text-zinc-400 bg-zinc-50 px-3 py-1 rounded-full border border-zinc-100 whitespace-nowrap">
+                                {/* Action */}
+                                <div className="flex items-center gap-4">
+                                    <span className="hidden rounded-full bg-zinc-50 px-3 py-1.5 text-[9px] uppercase tracking-[0.15em] text-zinc-400 md:block">
                                         Module {item.id}
                                     </span>
-                                    <div className="w-6 h-6 md:w-8 md:h-8 rounded-full flex items-center justify-center text-zinc-300 group-hover:text-blue-600 group-hover:translate-x-1 transition-all shrink-0">
-                                        <ChevronRight size={18} className="md:w-5 md:h-5" />
+
+                                    <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-zinc-200 text-zinc-400 transition-all duration-300 group-hover:bg-zinc-950 group-hover:text-white">
+                                        <ChevronRight
+                                            size={15}
+                                            strokeWidth={
+                                                1.4
+                                            }
+                                        />
                                     </div>
                                 </div>
                             </div>
                         </Link>
                     ))}
-                    
-                    {/* View All Footer in the Card */}
-                    <Link to="/education-center" className="block bg-zinc-50 p-4 text-center border-t border-zinc-100 hover:bg-zinc-100 transition-colors">
-                        <span className="text-sm font-medium text-blue-600">View Full Syllabus</span>
-                    </Link>
                 </div>
+
+                <Link
+                    to="/education-center"
+                    className="group mt-5 flex items-center justify-between rounded-2xl border border-zinc-200/70 bg-white px-5 py-4 transition-all hover:border-zinc-300 hover:shadow-sm"
+                >
+                    <span className="text-[10px] font-semibold uppercase tracking-[0.18em] text-zinc-500">
+                        View Full Syllabus
+                    </span>
+
+                    <div className="flex h-7 w-7 items-center justify-center rounded-full bg-zinc-50 text-zinc-400 transition-all group-hover:bg-zinc-950 group-hover:text-white">
+                        <ArrowUpRight
+                            size={13}
+                            strokeWidth={1.4}
+                        />
+                    </div>
+                </Link>
             </div>
         </section>
-    )
-}
+    );
+};
 
-// --- BENTO GRID NAVIGATION (SECURITY) ---
+/* =========================================================
+   SECURITY
+========================================================= */
+
 const SecuritySection = () => {
     const data = SECTION_DATA.security;
-    return (
-        <section className="py-16 md:py-24 bg-[#F5F5F7]" id="security">
-            <div className="max-w-6xl mx-auto px-4 md:px-6">
-                <SectionHeader title={data.title} subtitle={data.subtitle} linkTo="/security-dashboard" />
-
-                {/* Grid Bento Responsif */}
-                <div className="grid grid-cols-1 md:grid-cols-4 gap-4 auto-rows-[180px] md:auto-rows-[200px]">
-                    {data.items.map((item, idx) => (
-                        <Link 
-                            to={item.link} 
-                            key={idx} 
-                            // Logic Class: Mobile selalu col-span-1, Desktop (md) mengikuti properti item.span
-                            className={`group relative block w-full ${item.span ? `md:${item.span}` : 'md:col-span-1'}`}
-                        >
-                            <motion.div
-                                whileHover={{ scale: 1.01 }}
-                                whileTap={{ scale: 0.99 }}
-                                className="w-full h-full bg-white rounded-3xl p-5 md:p-6 shadow-sm border border-zinc-200/60 overflow-hidden flex flex-col justify-between hover:shadow-lg hover:border-blue-200 transition-all duration-300"
-                            >
-                                {/* Top: Icon & Indicator */}
-                                <div className="flex justify-between items-start z-20">
-                                    <div className="w-10 h-10 rounded-full bg-zinc-50 flex items-center justify-center text-zinc-900 group-hover:bg-blue-600 group-hover:text-white transition-colors duration-300">
-                                        <item.icon size={18} />
-                                    </div>
-                                    <div className="opacity-0 group-hover:opacity-100 transition-opacity duration-300 bg-white/80 backdrop-blur rounded-full p-1.5 shadow-sm">
-                                        <ArrowUpRight size={14} className="text-blue-600" />
-                                    </div>
-                                </div>
-
-                                {/* Bottom: Label */}
-                                <div className="z-20">
-                                    <h3 className="text-base md:text-lg font-bold text-zinc-900 leading-tight group-hover:text-blue-600 transition-colors">
-                                        {item.label}
-                                    </h3>
-                                    <p className="text-[10px] md:text-xs text-zinc-400 mt-1 font-medium">Access Service</p>
-                                </div>
-
-                                {/* Background Image: Very Subtle */}
-                                <div className="absolute inset-0 z-0 opacity-0 group-hover:opacity-10 transition-opacity duration-500">
-                                    <img src={item.img} alt="" className="w-full h-full object-cover grayscale" />
-                                </div>
-                                <div className="absolute inset-0 bg-gradient-to-t from-white via-white/50 to-transparent z-10 pointer-events-none"></div>
-                            </motion.div>
-                        </Link>
-                    ))}
-                </div>
-            </div>
-        </section>
-    )
-}
-
-// --- OPTIMIZED ELEGANT 3D ELEMENTS (UPSCALED) ---
-const ElegantShapes = () => {
-    // Optimization: Memoize materials to prevent recreation on re-renders
-    const lightBlueMaterial = useMemo(() => new THREE.MeshPhysicalMaterial({
-        color: "#3b82f6",
-        roughness: 0.2,
-        metalness: 0.1,
-        clearcoat: 1,
-        clearcoatRoughness: 0.1,
-    }), [])
-
-    const glassMaterial = useMemo(() => new THREE.MeshPhysicalMaterial({
-        roughness: 0.15,
-        transmission: 0.95,
-        thickness: 2,
-        color: "#ffffff",
-        ior: 1.5,
-        transparent: true,
-        opacity: 0.8,
-    }), [])
-
-    const ceramicMaterial = useMemo(() => new THREE.MeshStandardMaterial({
-        color: "#f4f4f5",
-        roughness: 0.3,
-        metalness: 0.8,
-    }), [])
 
     return (
-        <>
-            <PerspectiveCamera makeDefault position={[0, 0, 14]} fov={50} />
-            
-            <ambientLight intensity={0.8} />
-            <spotLight position={[20, 20, 20]} angle={0.15} penumbra={1} intensity={1} />
-            <Environment preset="city" />
+        <section className="relative overflow-hidden bg-[#17201d] py-20 text-white md:py-28">
+            <AmbientBackground dark />
 
-            {/* Main Floating Liquid Sphere */}
-            <Float speed={2} rotationIntensity={1} floatIntensity={1.5} floatingRange={[-1, 1]}>
-                <mesh position={[8, -3, -5]} scale={5.5} material={lightBlueMaterial}>
-                    <sphereGeometry args={[1, 32, 32]} />
-                    <MeshDistortMaterial
-                        color="#3b82f6"
-                        envMapIntensity={1}
-                        clearcoat={1}
-                        clearcoatRoughness={0.1}
-                        metalness={0.1}
-                        roughness={0.2}
-                        distort={0.3} 
-                        speed={1.5}
-                    />
-                </mesh>
-            </Float>
-
-            {/* Glassy Torus */}
-            <Float speed={3} rotationIntensity={1.5} floatIntensity={1} floatingRange={[-0.5, 0.5]}>
-                <Torus 
-                    position={[-9, 4, -10]} 
-                    args={[5, 1.5, 16, 48]} 
-                    rotation={[1, 0.5, 0]} 
-                    material={glassMaterial}
+            <div className="relative z-10 mx-auto max-w-[1380px] px-5 sm:px-8 lg:px-12">
+                <SectionHeader
+                    eyebrow={data.subtitle}
+                    title={data.title}
+                    description="A secure gateway to essential city infrastructure, public services, and digital resources."
+                    linkTo="/security-dashboard"
+                    linkText="Security Center"
+                    dark
                 />
-            </Float>
 
-            {/* Small Satellite Sphere */}
-            <Float speed={1.5} rotationIntensity={2} floatIntensity={2}>
-                <Sphere position={[-6, -6, -2]} args={[1.8, 24, 24]} material={ceramicMaterial}>
-                </Sphere>
-            </Float>
-            
-            {/* Background Sphere */}
-            <Float speed={1} rotationIntensity={0.5} floatIntensity={0.5}>
-                 <Sphere position={[10, 8, -15]} args={[2.5, 24, 24]}>
-                    <meshPhysicalMaterial
-                        color="#93c5fd"
-                        roughness={0}
-                        transmission={0.6}
-                        thickness={1}
-                    />
-                </Sphere>
-            </Float>
-
-            {/* Optimized Shadows */}
-            <ContactShadows 
-                position={[0, -9, 0]} 
-                opacity={0.3} 
-                scale={60} 
-                blur={3} 
-                far={10} 
-                resolution={512} 
-                color="#1d4ed8" 
-                frames={1} 
-            />
-        </>
-    )
-}
-
-// --- COMPONENT PENGATUR STATUS LOADING ---
-// Component ini tidak akan dirender sampai <Environment /> dan aset 3D lainnya di dalam Suspense siap.
-// Begitu dirender, ia akan memanggil onReady(true).
-const StartupSignal = ({ onReady }) => {
-    useEffect(() => {
-        // Memberikan sedikit delay agar transisi tidak kasar
-        const timeout = setTimeout(() => {
-            onReady(true)
-        }, 500) 
-        return () => clearTimeout(timeout)
-    }, [onReady])
-    return null
-}
-
-// --- LOADING SCREEN COMPONENT ---
-const LoadingScreen = () => {
-    return (
-        <div className="fixed inset-0 z-[9999] bg-[#F5F5F7] flex flex-col items-center justify-center">
-            <div className="flex flex-col items-center gap-4">
-                 <div className="w-12 h-12 flex items-center justify-center mb-2 animate-bounce">
-                    <img src={LogoImg} alt="Logo" className="h-full" />
-                </div>
-                <div className="flex items-center gap-2">
-                    <Loader2 className="w-5 h-5 text-blue-600 animate-spin" />
-                    <span className="text-zinc-500 font-medium text-sm tracking-wide">INITIALIZING ENVIRONMENT...</span>
-                </div>
-            </div>
-        </div>
-    )
-}
-
-
-// --- HERO SECTION ---
-const Hero = ({ onSceneReady }) => {
-    const navigate = useNavigate()
-    return (
-        <section className='relative pt-24 pb-12 md:pt-32 md:pb-20 w-full overflow-hidden bg-[#F5F5F7] min-h-[70vh] md:min-h-0 flex items-center justify-center'>
-            {/* 3D Background - Optimized */}
-            <div className="absolute inset-0 z-0 pointer-events-none">
-                <Canvas 
-                    dpr={[1, 1.5]} 
-                    gl={{ antialias: true, stencil: false, powerPreference: "high-performance" }}
-                    camera={{ position: [0, 0, 14], fov: 50 }} 
+                <motion.div
+                    initial="hidden"
+                    whileInView="visible"
+                    viewport={{
+                        once: true,
+                        amount: 0.1,
+                    }}
+                    variants={stagger}
+                    className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4"
                 >
-                    {/* Suspense akan menahan rendering StartupSignal sampai ElegantShapes (yg mengandung Environment) siap */}
-                    <Suspense fallback={null}>
-                         <ElegantShapes />
-                         <StartupSignal onReady={onSceneReady} />
-                    </Suspense>
-                </Canvas>
-                
-                {/* Gradient Overlays */}
-                <div className="absolute inset-0 bg-gradient-to-b from-[#F5F5F7]/20 via-transparent to-[#F5F5F7] z-10"></div>
-                <div className="absolute inset-0 bg-white/30 backdrop-blur-[1px] z-0"></div>
-            </div>
+                    {data.items.map((item, index) => {
+                        const Icon = item.icon;
 
-            <div className='relative z-10 max-w-4xl mx-auto px-4 md:px-6 text-center mt-8 md:mt-0'>
-                <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6 }}>
-                    <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/80 backdrop-blur-md border border-zinc-200 shadow-sm mb-6">
-                        <div className="w-2 h-2 rounded-full bg-green-500 animate-pulse"></div>
-                        <span className="text-[10px] md:text-xs font-semibold text-zinc-600 uppercase tracking-wide">System Online</span>
-                    </div>
-                    
-                    {/* Typography Responsif */}
-                    <h1 className='text-4xl sm:text-5xl md:text-7xl font-bold text-zinc-900 tracking-tight mb-4 md:mb-6 leading-[1.1]'>
-                        Tasikmalaya <br />
-                        <span className="text-zinc-400 font-medium">Smart City.</span>
-                    </h1>
-                    
-                    <p className='text-base md:text-lg text-zinc-500 mb-8 md:mb-10 max-w-xs md:max-w-2xl mx-auto leading-relaxed'>
-                        Access all municipal services, real-time data monitoring, and educational resources from one central dashboard.
-                    </p>
+                        return (
+                            <motion.div
+                                key={index}
+                                variants={fadeUp}
+                                className={
+                                    item.span
+                                        ? item.span
+                                              .replace(
+                                                  "col-span",
+                                                  "lg:col-span"
+                                              )
+                                        : ""
+                                }
+                            >
+                                <Link
+                                    to={item.link}
+                                    className="group relative block min-h-[230px] overflow-hidden rounded-[26px] border border-white/10 bg-white/[0.035] p-5 backdrop-blur-md transition-all duration-500 hover:-translate-y-1 hover:border-white/20 hover:bg-white/[0.07] md:min-h-[270px] md:p-6"
+                                >
+                                    <div className="absolute inset-0 opacity-0 transition-opacity duration-700 group-hover:opacity-20">
+                                        <img
+                                            src={item.img}
+                                            alt=""
+                                            className="h-full w-full object-cover grayscale"
+                                        />
 
-                    <div className="flex flex-col sm:flex-row gap-3 md:gap-4 justify-center items-center w-full sm:w-auto">
-                        <button onClick={() => navigate('/virtual-assistant')} className="w-full sm:w-auto bg-blue-600 hover:bg-blue-700 text-white px-6 md:px-8 py-3 md:py-4 rounded-full text-sm font-semibold shadow-lg shadow-blue-600/20 transition-all hover:scale-105 flex items-center justify-center gap-2">
-                            Initialize AI <ArrowRight size={16} />
-                        </button>
-                        <button onClick={() => navigate('/traffic')} className="w-full sm:w-auto bg-white/80 backdrop-blur-sm hover:bg-white text-zinc-900 border border-zinc-200 px-6 md:px-8 py-3 md:py-4 rounded-full text-sm font-semibold transition-all flex items-center justify-center gap-2 shadow-sm">
-                            View CCTV
-                        </button>
-                    </div>
+                                        <div className="absolute inset-0 bg-[#17201d]/70" />
+                                    </div>
+
+                                    <div className="relative z-10 flex h-full flex-col">
+                                        <div className="flex items-start justify-between">
+                                            <div className="flex h-10 w-10 items-center justify-center rounded-2xl border border-white/10 bg-white/[0.04] text-white/70 transition-all duration-300 group-hover:bg-white group-hover:text-zinc-900">
+                                                <Icon
+                                                    size={17}
+                                                    strokeWidth={1.4}
+                                                />
+                                            </div>
+
+                                            <div className="flex h-8 w-8 items-center justify-center rounded-full bg-white/[0.04] text-white/25 transition-all duration-300 group-hover:bg-white group-hover:text-zinc-900">
+                                                <ArrowUpRight
+                                                    size={14}
+                                                    strokeWidth={
+                                                        1.4
+                                                    }
+                                                />
+                                            </div>
+                                        </div>
+
+                                        <div className="mt-auto">
+                                            <span className="mb-3 block text-[9px] uppercase tracking-[0.2em] text-white/25">
+                                                Service 0
+                                                {index +
+                                                    1}
+                                            </span>
+
+                                            <h3 className="text-lg font-medium tracking-tight text-white">
+                                                {item.label}
+                                            </h3>
+
+                                            <p className="mt-2 text-[10px] uppercase tracking-[0.12em] text-white/30">
+                                                Access Service
+                                            </p>
+                                        </div>
+                                    </div>
+                                </Link>
+                            </motion.div>
+                        );
+                    })}
                 </motion.div>
             </div>
         </section>
-    )
-}
+    );
+};
 
-// --- AI SECTION ---
+/* =========================================================
+   AI SECTION
+========================================================= */
+
 const AISection = () => {
-    const navigate = useNavigate()
-    
-    return (
-        <section className="py-16 md:py-24 bg-white border-t border-zinc-100">
-            <div className="max-w-4xl mx-auto px-4 md:px-6 text-center">
-                <div className="bg-gradient-to-b from-zinc-50 to-white border border-zinc-100 rounded-[2rem] md:rounded-[3rem] p-6 md:p-12 shadow-sm relative overflow-hidden">
-                      {/* Decorative blur */}
-                      <div className="absolute top-0 left-1/2 -translate-x-1/2 w-48 md:w-64 h-24 md:h-32 bg-blue-100 blur-[60px] md:blur-[80px] opacity-50 pointer-events-none"></div>
+    const navigate = useNavigate();
 
-                    <div className="relative z-10">
-                        <div className="w-12 h-12 md:w-16 md:h-16 bg-white rounded-2xl shadow-md border border-zinc-100 flex items-center justify-center mx-auto mb-4 md:mb-6">
-                            <Sparkles size={20} className="md:w-6 md:h-6 text-blue-600" />
+    return (
+        <section className="relative overflow-hidden bg-[#f6f6f2] py-20 md:py-32">
+            <AmbientBackground intensity="strong" />
+
+            <div className="relative z-10 mx-auto max-w-[1380px] px-5 sm:px-8 lg:px-12">
+                <div className="overflow-hidden rounded-[32px] border border-zinc-200/80 bg-white/70 shadow-[0_25px_100px_rgba(0,0,0,0.06)] backdrop-blur-xl md:rounded-[40px]">
+                    <div className="relative px-6 py-14 text-center sm:px-10 md:px-20 md:py-20 lg:px-32 lg:py-24">
+                        {/* Glow */}
+                        <div className="pointer-events-none absolute left-1/2 top-0 h-64 w-64 -translate-x-1/2 rounded-full bg-emerald-100/60 blur-[90px]" />
+
+                        <div className="relative z-10">
+                            <div className="mx-auto mb-7 flex h-14 w-14 items-center justify-center rounded-2xl border border-zinc-200 bg-white shadow-lg shadow-zinc-900/5">
+                                <Sparkles
+                                    size={21}
+                                    strokeWidth={1.3}
+                                    className="text-zinc-900"
+                                />
+                            </div>
+
+                            <div className="mb-4 text-[9px] font-semibold uppercase tracking-[0.22em] text-zinc-400">
+                                Municipal AI
+                            </div>
+
+                            <h2 className="mx-auto max-w-3xl text-3xl font-medium tracking-[-0.045em] text-zinc-950 sm:text-4xl md:text-5xl">
+                                One intelligent interface
+                                <br className="hidden sm:block" />
+                                <span className="text-zinc-400">
+                                    {" "}
+                                    for your city.
+                                </span>
+                            </h2>
+
+                            <p className="mx-auto mt-5 max-w-xl text-sm leading-7 text-zinc-500 md:text-[15px]">
+                                Ask questions, discover
+                                services, understand city
+                                information, and navigate
+                                the platform with the virtual
+                                municipal assistant.
+                            </p>
+
+                            <button
+                                onClick={() =>
+                                    navigate(
+                                        "/virtual-assistant"
+                                    )
+                                }
+                                className="group mt-8 inline-flex h-12 items-center gap-3 rounded-full bg-zinc-950 px-7 text-xs font-semibold uppercase tracking-[0.13em] text-white shadow-xl shadow-zinc-950/10 transition-all hover:-translate-y-0.5 hover:bg-zinc-800"
+                            >
+                                <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
+
+                                Launch Assistant
+
+                                <ArrowRight
+                                    size={15}
+                                    strokeWidth={1.4}
+                                    className="transition-transform group-hover:translate-x-1"
+                                />
+                            </button>
                         </div>
-                        <h2 className="text-2xl md:text-4xl font-bold text-zinc-900 tracking-tight mb-3 md:mb-4">
-                            Need Assistance?
-                        </h2>
-                        <p className="text-sm md:text-base text-zinc-500 mb-6 md:mb-8 max-w-lg mx-auto">
-                            Use the virtual assistant to quickly navigate services or ask questions about city protocols.
-                        </p>
-                        
-                        <button 
-                            onClick={() => navigate('virtual-assistant')}
-                            className="bg-zinc-900 text-white px-6 md:px-8 py-3 rounded-full font-medium text-xs md:text-sm shadow-xl shadow-zinc-900/10 hover:bg-zinc-800 transition-all hover:scale-105 flex items-center gap-2 mx-auto"
-                        >
-                           <div className="w-2 h-2 rounded-full bg-blue-400"></div> Launch Assistant
-                        </button>
+                    </div>
+
+                    {/* Feature strip */}
+                    <div className="grid border-t border-zinc-200 sm:grid-cols-3">
+                        {[
+                            {
+                                icon: Sparkles,
+                                label: "AI Assistance",
+                            },
+                            {
+                                icon: Globe2,
+                                label: "City Knowledge",
+                            },
+                            {
+                                icon: ShieldCheck,
+                                label: "Secure Access",
+                            },
+                        ].map((item, index) => {
+                            const Icon = item.icon;
+
+                            return (
+                                <div
+                                    key={item.label}
+                                    className={`flex items-center justify-center gap-3 px-4 py-4 ${
+                                        index !== 0
+                                            ? "border-t border-zinc-200 sm:border-l sm:border-t-0"
+                                            : ""
+                                    }`}
+                                >
+                                    <Icon
+                                        size={14}
+                                        strokeWidth={1.4}
+                                        className="text-zinc-400"
+                                    />
+
+                                    <span className="text-[9px] font-semibold uppercase tracking-[0.16em] text-zinc-500">
+                                        {item.label}
+                                    </span>
+                                </div>
+                            );
+                        })}
                     </div>
                 </div>
             </div>
         </section>
-    )
-}
+    );
+};
 
-// --- FOOTER ---
+/* =========================================================
+   FOOTER
+========================================================= */
+
 const Footer = () => {
+    const columns = [
+        {
+            title: "Navigation",
+            links: [
+                "Home",
+                "Dashboard",
+                "Services",
+                "Map",
+            ],
+        },
+        {
+            title: "Resources",
+            links: [
+                "Documentation",
+                "API",
+                "Support",
+                "Status",
+            ],
+        },
+        {
+            title: "Legal",
+            links: [
+                "Privacy",
+                "Terms",
+                "Cookie Policy",
+                "Licenses",
+            ],
+        },
+    ];
+
     return (
-        <footer className='bg-white pt-12 md:pt-20 pb-8 md:pb-10 text-zinc-900 border-t border-zinc-200'>
-            <div className="max-w-6xl mx-auto px-6">
-                <div className="grid grid-cols-2 md:grid-cols-4 gap-8 md:gap-10 mb-12 md:mb-16">
-                    <div className="col-span-2 md:col-span-1">
-                        <div className="flex items-center gap-2 mb-4">
-                             <div className="w-6 h-6 flex items-center justify-center">
-                                <img src={LogoImg} alt="Logo" className="w-4 h-4" />
+        <footer className="relative overflow-hidden bg-[#17201d] text-white">
+            <AmbientBackground dark />
+
+            <div className="relative z-10 mx-auto max-w-[1380px] px-5 sm:px-8 lg:px-12">
+                <div className="grid gap-12 py-16 md:grid-cols-2 md:py-20 lg:grid-cols-[1.5fr_1fr_1fr_1fr] lg:gap-16">
+                    {/* Brand */}
+                    <div>
+                        <div className="mb-6 flex items-center gap-3">
+                            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-white">
+                                <img
+                                    src={LogoImg}
+                                    alt="Logo"
+                                    className="h-5 w-5 object-contain"
+                                />
                             </div>
-                            <span className="font-bold text-sm">Kota Tasikmalaya</span>
+
+                            <div>
+                                <div className="text-[11px] font-semibold uppercase tracking-[0.14em]">
+                                    Kota Tasikmalaya
+                                </div>
+
+                                <div className="mt-1 text-[8px] uppercase tracking-[0.2em] text-white/30">
+                                    Smart City Platform
+                                </div>
+                            </div>
                         </div>
-                        <p className="text-xs text-zinc-500 leading-relaxed">
-                            Official Smart City Dashboard. <br/>Integrated municipal services.
+
+                        <p className="max-w-xs text-xs leading-6 text-white/35">
+                            An integrated digital gateway
+                            connecting citizens with
+                            municipal services, information,
+                            and intelligent city resources.
                         </p>
                     </div>
-                    {[
-                        { title: 'Navigation', links: ['Home', 'Dashboard', 'Services', 'Map'] },
-                        { title: 'Resources', links: ['Documentation', 'API', 'Support', 'Status'] },
-                        { title: 'Legal', links: ['Privacy', 'Terms', 'Cookie Policy', 'Licenses'] },
-                    ].map((col, idx) => (
-                        <div key={idx} className="flex flex-col gap-3">
-                            <h4 className="text-xs font-bold text-zinc-400 uppercase tracking-wider">{col.title}</h4>
-                            {col.links.map(link => (
-                                <a key={link} href="#" className="text-sm font-medium text-zinc-600 hover:text-blue-600 transition-colors">{link}</a>
-                            ))}
+
+                    {/* Columns */}
+                    {columns.map((column) => (
+                        <div key={column.title}>
+                            <h4 className="mb-5 text-[9px] font-semibold uppercase tracking-[0.2em] text-white/30">
+                                {column.title}
+                            </h4>
+
+                            <div className="flex flex-col gap-3">
+                                {column.links.map(
+                                    (link) => (
+                                        <a
+                                            href="#"
+                                            key={link}
+                                            className="w-fit text-xs text-white/55 transition-colors hover:text-white"
+                                        >
+                                            {link}
+                                        </a>
+                                    )
+                                )}
+                            </div>
                         </div>
                     ))}
                 </div>
-                <div className="pt-6 md:pt-8 border-t border-zinc-100 flex flex-col md:flex-row justify-between items-center text-xs text-zinc-400 gap-2 md:gap-0">
-                    <p>© 2026 Tasikmalaya Smart City.</p>
-                    <p>v2.4.0 (Stable)</p>
+
+                <div className="flex flex-col gap-4 border-t border-white/10 py-6 sm:flex-row sm:items-center sm:justify-between">
+                    <p className="text-[9px] uppercase tracking-[0.14em] text-white/25">
+                        © 2026 Tasikmalaya Smart
+                        City
+                    </p>
+
+                    <div className="flex items-center gap-4">
+                        <span className="text-[9px] uppercase tracking-[0.14em] text-white/25">
+                            System Operational
+                        </span>
+
+                        <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
+
+                        <span className="text-[9px] uppercase tracking-[0.14em] text-white/25">
+                            v2.4.0
+                        </span>
+                    </div>
                 </div>
             </div>
         </footer>
-    )
-}
+    );
+};
 
-// --- MAIN LAYOUT ---
+/* =========================================================
+   LOADING
+========================================================= */
+
+const LoadingScreen = () => {
+    return (
+        <div className="relative flex min-h-screen items-center justify-center overflow-hidden bg-[#f6f6f2]">
+            <AmbientBackground intensity="strong" />
+
+            <div className="relative z-10 flex flex-col items-center">
+                <motion.div
+                    animate={{
+                        scale: [1, 1.04, 1],
+                    }}
+                    transition={{
+                        duration: 2,
+                        repeat: Infinity,
+                        ease: "easeInOut",
+                    }}
+                    className="mb-7 flex h-14 w-14 items-center justify-center rounded-2xl border border-zinc-200 bg-white shadow-lg shadow-zinc-900/5"
+                >
+                    <img
+                        src={LogoImg}
+                        alt="Logo"
+                        className="h-7 w-7 object-contain"
+                    />
+                </motion.div>
+
+                <div className="mb-3 text-[10px] font-semibold uppercase tracking-[0.25em] text-zinc-900">
+                    Kota Tasikmalaya
+                </div>
+
+                <div className="flex items-center gap-2 text-[9px] uppercase tracking-[0.2em] text-zinc-400">
+                    <Loader2
+                        size={12}
+                        className="animate-spin"
+                    />
+                    Initializing
+                </div>
+            </div>
+        </div>
+    );
+};
+
+/* =========================================================
+   MAIN
+========================================================= */
+
 const LandingPage = () => {
-    // State untuk melacak apakah 3D sudah selesai dimuat
-    const [is3DLoaded, setIs3DLoaded] = useState(false)
+    /*
+        Tidak ada lagi:
+        - @react-three/fiber
+        - @react-three/drei
+        - three
+        - Canvas
+        - 3D loading dependency
+
+        Jadi page jauh lebih ringan.
+    */
+
+    const [isReady, setIsReady] = useState(false);
+
+    useEffect(() => {
+        const timer = setTimeout(() => {
+            setIsReady(true);
+        }, 500);
+
+        return () => clearTimeout(timer);
+    }, []);
 
     return (
-        <div className="bg-[#F5F5F7] min-h-screen text-zinc-900 font-sans antialiased selection:bg-blue-100 selection:text-blue-900">
-            {/* Tampilkan Loading Screen jika 3D belum siap */}
+        <div className="min-h-screen overflow-x-hidden bg-[#f6f6f2] font-sans text-zinc-950 antialiased selection:bg-zinc-900 selection:text-white">
             <AnimatePresence>
-                {!is3DLoaded && (
+                {!isReady && (
                     <motion.div
-                        exit={{ opacity: 0 }}
-                        transition={{ duration: 0.8, ease: "easeInOut" }}
+                        initial={{
+                            opacity: 1,
+                        }}
+                        exit={{
+                            opacity: 0,
+                        }}
+                        transition={{
+                            duration: 0.7,
+                            ease: "easeInOut",
+                        }}
                         className="fixed inset-0 z-[9999]"
                     >
                         <LoadingScreen />
@@ -569,23 +1260,35 @@ const LandingPage = () => {
                 )}
             </AnimatePresence>
 
-            {/* Bungkus konten utama. Meskipun loading, komponen ini tetap dirender 
-                agar Canvas bisa memproses 3D di background, tapi kita sembunyikan visibilitasnya 
-                sampai siap. Menggunakan opacity agar transisi halus. */}
-            <div className={`transition-opacity duration-1000 ${is3DLoaded ? 'opacity-100' : 'opacity-0 h-0 overflow-hidden'}`}>
+            <motion.div
+                initial={{
+                    opacity: 0,
+                }}
+                animate={{
+                    opacity: isReady ? 1 : 0,
+                }}
+                transition={{
+                    duration: 0.9,
+                }}
+            >
                 <Navbar />
+
                 <main>
-                    {/* Kirim function setter ke Hero untuk mentrigger saat 3D siap */}
-                    <Hero onSceneReady={setIs3DLoaded} />
+                    <Hero />
+
                     <EnvironmentSection />
+
                     <EducationSection />
+
                     <SecuritySection />
+
                     <AISection />
                 </main>
-                <Footer />
-            </div>
-        </div>
-    )
-}
 
-export default LandingPage
+                <Footer />
+            </motion.div>
+        </div>
+    );
+};
+
+export default LandingPage;
