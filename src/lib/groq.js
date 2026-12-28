@@ -1,0 +1,23 @@
+// Dipakai hanya kalau VITE_LOREM diisi. Catatan: semua variabel VITE_ ikut terbaca publik di berkas JavaScript situs.
+const KEY = import.meta.env.VITE_LOREM
+export const hasAI = Boolean(KEY)
+
+const SYSTEM = `Kamu adalah asisten kota Tasikmalaya. Jawab dalam Bahasa Indonesia yang sopan, ringkas, dan jelas.
+Jangan mengarang nomor telepon, alamat, jadwal, biaya, atau berita. Kalau tidak yakin, katakan dan sarankan menghubungi dinas terkait.
+Keadaan darurat: 112. Kamu tidak bisa mengirim laporan atau menghubungi petugas.`
+
+export async function askAI(history, context) {
+  const res = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${KEY}` },
+    body: JSON.stringify({
+      model: 'openai/gpt-oss-20b', temperature: 0.5, max_tokens: 1024,
+      messages: [{ role: 'system', content: `${SYSTEM}\n\n${context}` }, ...history],
+    }),
+    signal: AbortSignal.timeout(30000),
+  })
+  if (!res.ok) throw new Error(`HTTP ${res.status}`)
+  const text = (await res.json()).choices?.[0]?.message?.content?.trim()
+  if (!text) throw new Error('Jawaban kosong')
+  return text
+}

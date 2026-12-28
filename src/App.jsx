@@ -1,63 +1,56 @@
-import React from 'react'
-import { BrowserRouter as Router, Routes, Route } from 'react-router-dom'
-import LandingPage from './pages/LandingPage'
-import ScrollToTop from './utils/scrollToTop'
+import { lazy } from 'react'
+import { BrowserRouter, Route, Routes } from 'react-router-dom'
+import Shell from './components/Shell'
+import Home from './pages/Home'
 
-// Environment Section
-import CityPulseDashboard from './pages/environmentsSection/CityPulseDashboard'
-import MobilityDashboard from './pages/environmentsSection/MobilityDashboard'
-import ResponseDashboard from './pages/environmentsSection/ResponseDashboard'
-import EHealthDashboard from './pages/environmentsSection/EHealthDashboard'
-import CityEventsDashboard from './pages/environmentsSection/CityEventsDashboard'
+const City = lazy(() => import('./pages/City'))
+const Mobility = lazy(() => import('./pages/Mobility'))
+const Health = lazy(() => import('./pages/Health'))
+const Agenda = lazy(() => import('./pages/Agenda'))
+const Waste = lazy(() => import('./pages/Waste'))
+const Emergency = lazy(() => import('./pages/Emergency'))
+const Traffic = lazy(() => import('./pages/Traffic'))
+const Police = lazy(() => import('./pages/Police'))
+const Fire = lazy(() => import('./pages/Fire'))
+const Disaster = lazy(() => import('./pages/Disaster'))
+const ChildSafety = lazy(() => import('./pages/ChildSafety'))
+const Academy = lazy(() => import('./pages/Academy'))
+const Cyber = lazy(() => import('./pages/Cyber'))
+const Carbon = lazy(() => import('./pages/Carbon'))
+const ChildGrowth = lazy(() => import('./pages/ChildGrowth'))
+const Reports = lazy(() => import('./pages/Reports'))
+const Assistant = lazy(() => import('./pages/Assistant'))
+const MyData = lazy(() => import('./pages/MyData'))
+const NotFound = lazy(() => import('./pages/NotFound'))
 
-// Education Section
-import DigitalAcademy from './pages/educationsSection/DigitalAcademy'
-import EcoAwareness from './pages/educationsSection/EcoAwareness'
-import WasteManagement from './pages/educationsSection/WasteManagement'
-import ChildDevelopment from './pages/educationsSection/ChildDevelopment'
-import CyberSecurity from './pages/educationsSection/CyberSecurity'
-
-// Security Section
-import ChildSafety from './pages/securitySection/ChildSafety'
-import PoliceCenter from './pages/securitySection/PoliceCenter'
-import FireResponse from './pages/securitySection/FireResponse'
-import TrafficPage from './pages/securitySection/TrafficPage'
-import DisasterRelief from './pages/securitySection/DisasterRelief'
-import VirtualAssistantPage from './pages/VirtualAssistantPage'
-
-const App = () => {
+// Alamat halaman lama dipertahankan supaya tautan yang sudah beredar tetap jalan.
+export default function App() {
   return (
-    <Router>
-      <ScrollToTop />
+    <BrowserRouter>
       <Routes>
-        <Route path="/" element={<LandingPage />} />
-        {/* Security Routes */}
-        <Route path="/child-protection" element={<ChildSafety />} />
-        <Route path="/police-call-center" element={<PoliceCenter />} />
-        <Route path="/traffic" element={<TrafficPage />} />
-        <Route path="/fireman-call-center" element={<FireResponse />} />
-        <Route path="/regional-disaster" element={<DisasterRelief />} />
-
-        {/* env */}
-        <Route path="/Information" element={<CityPulseDashboard />} />
-        <Route path="/Transport" element={<MobilityDashboard />} />
-        <Route path="/Emergency" element={<ResponseDashboard />} />
-        <Route path="/Health" element={<EHealthDashboard />} />
-        <Route path="/Calendar" element={<CityEventsDashboard />} />
-
-        {/* EDU */}
-        <Route path="/education-center" element={<DigitalAcademy />} />
-        <Route path="/green" element={<EcoAwareness />} />
-        <Route path="/recycling" element={<WasteManagement />} />
-        <Route path="/smart-child" element={<ChildDevelopment />} />
-        <Route path="/digital-footprints" element={<CyberSecurity />} />
-       
-       {/* Virtual Assistant */}
-        <Route path="/virtual-assistant" element={<VirtualAssistantPage />} />
-
+        <Route element={<Shell />}>
+          <Route path="/" element={<Home />} />
+          <Route path="/Information" element={<City />} />
+          <Route path="/Transport" element={<Mobility />} />
+          <Route path="/Health" element={<Health />} />
+          <Route path="/Calendar" element={<Agenda />} />
+          <Route path="/recycling" element={<Waste />} />
+          <Route path="/Emergency" element={<Emergency />} />
+          <Route path="/traffic" element={<Traffic />} />
+          <Route path="/police-call-center" element={<Police />} />
+          <Route path="/fireman-call-center" element={<Fire />} />
+          <Route path="/regional-disaster" element={<Disaster />} />
+          <Route path="/child-protection" element={<ChildSafety />} />
+          <Route path="/education-center" element={<Academy />} />
+          <Route path="/digital-footprints" element={<Cyber />} />
+          <Route path="/green" element={<Carbon />} />
+          <Route path="/smart-child" element={<ChildGrowth />} />
+          <Route path="/laporan" element={<Reports />} />
+          <Route path="/virtual-assistant" element={<Assistant />} />
+          <Route path="/data" element={<MyData />} />
+          <Route path="*" element={<NotFound />} />
+        </Route>
       </Routes>
-    </Router>
+    </BrowserRouter>
   )
 }
-
-export default App

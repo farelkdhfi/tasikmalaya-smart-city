@@ -1,12 +1,60 @@
 @import "tailwindcss";
+@import "@fontsource-variable/hanken-grotesk";
+@import "leaflet/dist/leaflet.css";
 
-::-webkit-scrollbar {
-  width: 4px;
-  background-color: black;
-  height: 4px;
+@theme {
+  --font-sans: "Hanken Grotesk Variable", system-ui, sans-serif;
+  --color-ink: #121a2b;
+  --color-muted: #566074;
+  --color-line: #e1e5eb;
+  --color-wash: #f4f6f9;
+  --color-brand: #143f8c;
+  --color-brand-deep: #0e2f6b;
+  --color-brand-soft: #e9effa;
+  --color-ok: #1b7a45;
+  --color-ok-soft: #e6f4ec;
+  --color-warn: #855800;
+  --color-warn-soft: #fff4d3;
+  --color-danger: #b9252e;
+  --color-danger-soft: #fcebec;
 }
 
-::-webkit-scrollbar-thumb {
-  background-color: gray;
-  border-radius: 10px;
+@layer base {
+  html { scroll-behavior: smooth; scroll-padding-top: 5rem; }
+  body { @apply bg-white text-ink antialiased; font-feature-settings: "tnum"; }
+  h1, h2, h3 { text-wrap: balance; letter-spacing: -0.015em; }
+  button { cursor: pointer; }
+  button:disabled { cursor: not-allowed; }
+  :focus-visible { outline: 2px solid var(--color-brand); outline-offset: 2px; }
+  dialog::backdrop { background: rgb(18 26 43 / 0.35); }
+}
+
+@layer components {
+  .btn { @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-4 text-[15px] font-medium whitespace-nowrap transition-colors disabled:opacity-50 md:min-h-10; }
+  .btn-primary { @apply bg-brand text-white hover:bg-brand-deep; }
+  .btn-secondary { @apply border border-line bg-white text-ink hover:bg-wash; }
+  .btn-ghost { @apply px-2.5 text-brand hover:bg-brand-soft; }
+  .btn-danger { @apply bg-danger text-white hover:bg-[#981c24]; }
+  .btn-icon { @apply inline-flex size-11 shrink-0 items-center justify-center rounded-lg text-muted transition-colors hover:bg-wash hover:text-ink md:size-9; }
+  .input { @apply block min-h-11 w-full rounded-lg border border-[#c5ccd7] bg-white px-3 py-2 text-base text-ink placeholder:text-[#747e90] focus:border-brand focus:outline-none focus:ring-1 focus:ring-brand md:min-h-10 md:text-[15px]; }
+  .panel { @apply rounded-xl border border-line bg-white; }
+  .link { @apply font-medium text-brand underline decoration-brand/30 underline-offset-4 hover:decoration-brand; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, ::before, ::after { animation: none !important; transition: none !important; }
+}
+
+.leaflet-container { font: inherit; background: var(--color-wash); z-index: 0; }
+.leaflet-tile-pane { filter: grayscale(0.85) contrast(0.94) brightness(1.04); }
+.leaflet-tooltip { border: 0; box-shadow: 0 1px 6px rgb(18 26 43 / 0.2); border-radius: 6px; color: var(--color-ink); font-size: 13px; }
+.leaflet-bar a { color: var(--color-ink); }
+.pick-cursor .leaflet-container { cursor: crosshair; }
+
+.print-only { display: none; }
+@media print {
+  body.printing #root { display: none !important; }
+  body.printing .print-only { display: block !important; }
+  @page { margin: 18mm; }
 }

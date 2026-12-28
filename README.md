@@ -1,86 +1,66 @@
-# 🏙️ Tasikmalaya Smart City
+# Tasikmalaya Smart City
 
-![React](https://img.shields.io/badge/React-18-61DAFB.svg?style=flat&logo=react)
-![Tailwind](https://img.shields.io/badge/Tailwind-CSS-38B2AC.svg?style=flat&logo=tailwind-css)
-![Framer](https://img.shields.io/badge/Motion-Framer-0055FF.svg?style=flat&logo=framer)
-![Award](https://img.shields.io/badge/Award-2nd%20Runner%20Up-FFD700.svg?style=flat&logo=trophy&logoColor=white)
+Layanan kota dalam satu tempat: cuaca, CCTV, rute, laporan warga, kesehatan, dan nomor darurat. Seluruhnya berjalan di browser, tanpa backend dan tanpa database.
 
-**Tasikmalaya Smart City** is a futuristic, fully responsive Command Center simulation designed to monitor urban operations. It integrates real-time data for traffic, health, safety, and environment into a unified, interactive dashboard interface.
+Demo: https://tasikmalaya-smart-city.vercel.app/
 
-> 🏆 **Award Winning Project.** This Smart City simulation dashboard was awarded **2nd Runner Up (Juara Harapan 2)** at the prestigious **FIT Competition 2024**, recognizing its advanced frontend interactivity and data visualization capabilities.
+Juara Harapan 2, FIT Competition 2024. Proyek mandiri, bukan kanal resmi Pemerintah Kota Tasikmalaya.
 
----
+## Fitur
 
-## ✨ Key Features
+**Kota**
+- Cuaca per jam dan 7 hari serta kualitas udara untuk 10 kecamatan
+- Pencarian rute mobil, sepeda, dan jalan kaki dengan petunjuk jalan
+- Jadwal obat, janji temu, tekanan darah, dan kartu kesehatan
+- Agenda yang bisa dikirim ke kalender HP (.ics)
+- Panduan pilah sampah, catatan timbangan, dan jadwal angkut
 
-### 🌍 City Pulse & Environment
-* **Real-time Monitoring:** Live tracking of Population Density, Air Quality Index (AQI), and Weather conditions.
-* **Smart Waste:** IoT-enabled bin monitoring with auto-dispatch logic for collection trucks.
-* **Sustainability:** Renewable energy mix visualization and carbon footprint tracking.
+**Keamanan**
+- Nomor darurat, berbagi lokasi, dan kontak keluarga
+- Siaran langsung CCTV ATCS dengan tampilan 1, 2, atau 4 layar
+- Gempa BMKG dengan jarak dari Tasikmalaya dan peringatan hujan lebat
+- Kantor polisi terdekat, catatan kehilangan, dan kartu identitas anak
 
-### 🛡️ Urban Safety & Security
-* **Tactical Map:** Interactive zoning map with live incident tracking (Fire, Crime, Accidents).
-* **Emergency Broadcast:** System-wide "Code Red" mode that overrides the UI for critical alerts.
-* **CCTV Integration:** Simulated live camera feeds for traffic and security monitoring.
+**Belajar**
+- Kelas singkat dengan kuis
+- Pemeriksa tautan dan kebocoran kata sandi
+- Kalkulator jejak karbon
+- Grafik tumbuh kembang anak dengan standar WHO dan jadwal imunisasi
 
-### 🏥 Smart Health System
-* **Capacity Management:** Live monitoring of hospital bed occupancy and blood bank inventory.
-* **Disease Control:** Tracking of outbreak clusters and vaccination rates.
-* **Telemedicine:** Interface for booking appointments and AI-powered symptom checking.
+Laporan warga disimpan di perangkat dan disampaikan oleh pengguna sendiri lewat WhatsApp atau telepon. Aplikasi ini tidak mengirim laporan ke petugas.
 
-### ⚡ Engineering & UX
-* **Interactive Data:** Rich visualization using **Recharts** for complex datasets (Trends, Demographics).
-* **Immersive UI:** 3D elements powered by **Three.js** and fluid animations using **Framer Motion**.
-* **Responsive Design:** Optimized layout that adapts seamlessly from desktop command centers to mobile devices.
+## Data
 
----
+| Data | Sumber |
+| --- | --- |
+| Cuaca dan kualitas udara | Open-Meteo |
+| Gempa | BMKG |
+| Peta, pencarian tempat, rute | OpenStreetMap, Nominatim, routing.openstreetmap.de |
+| CCTV | ATCS Kota Tasikmalaya, lewat rewrite di `vercel.json` |
+| Kebocoran kata sandi | Have I Been Pwned (hanya 5 karakter pertama hash yang dikirim) |
+| Data pengguna | `localStorage` dengan awalan `tsc:` |
 
-## 🛠️ Tech Stack
+## Teknologi
 
-* **Framework:** [React 18](https://reactjs.org/) + [Vite](https://vitejs.dev/)
-* **Styling:** [Tailwind CSS](https://tailwindcss.com/)
-* **Animations:** [Framer Motion](https://www.framer.com/motion/)
-* **Data Visualization:** [Recharts](https://recharts.org/)
-* **3D Graphics:** [React Three Fiber](https://docs.pmnd.rs/react-three-fiber/)
-* **Icons:** [Lucide React](https://lucide.dev/)
+React 19, Vite 7, Tailwind CSS 4, React Router, Recharts, Leaflet, hls.js.
 
----
+## Menjalankan
 
-## 🚀 Getting Started
+```bash
+git clone https://github.com/farelkdhfi/tasikmalaya-smart-city.git
+cd tasikmalaya-smart-city
+npm install
+npm run dev
+```
 
-Follow these steps to run the dashboard locally.
+`VITE_LOREM` (opsional) berisi API key Groq untuk menjawab pertanyaan bebas di Asisten. Tanpa key, Asisten tetap menjawab dari data dan layanan yang ada. Semua variabel `VITE_` ikut terbaca publik di berkas JavaScript, jadi pakai key dengan batas pemakaian.
 
-### Prerequisites
+## Struktur
 
-* Node.js (v16 or higher)
-* npm or yarn
-
-### Installation
-
-1.  **Clone the repository**
-    ```bash
-    git clone [https://github.com/farelkdhfi/tasikmalaya-smart-city.git](https://github.com/farelkdhfi/tasikmalaya-smart-city.git)
-    cd tasikmalaya-smart-city
-    ```
-
-2.  **Install dependencies**
-    ```bash
-    npm install
-    # or
-    yarn install
-    ```
-
-3.  **Run the development server**
-    ```bash
-    npm run dev
-    # or
-    yarn dev
-    ```
-
-4.  **Open in browser**
-    Navigate to `http://localhost:5173` (or the port shown in your terminal).
-
----
-
-## 📸 DEMO WEBSITE
-https://tasikmalaya-smart-city.vercel.app/
+```
+src/
+  components/   komponen bersama
+  data/         data statis
+  lib/          penyimpanan, API, dan logika
+  pages/        satu berkas per halaman
+```
