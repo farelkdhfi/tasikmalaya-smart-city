@@ -1,4 +1,5 @@
 import { Area, AreaChart, Bar, BarChart, CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
+import { locale } from '../lib/lang'
 
 const tick = { fontSize: 13, fill: '#a8a6a1' }
 const axis = { axisLine: false, tickLine: false, tick }
@@ -10,7 +11,7 @@ function Tip({ active, payload, label, names, unit, format }) {
     <div className="rounded-xl border border-line bg-raised px-3 py-2 text-sm">
       <p className="text-muted">{label}</p>
       {payload.filter((p) => p.value !== null && p.value !== undefined).map((p) => (
-        <p key={p.dataKey} className="font-medium">{names?.[p.dataKey] ? `${names[p.dataKey]}: ` : ''}{format ? format(p.value) : p.value.toLocaleString('id-ID')} {unit}</p>
+        <p key={p.dataKey} className="font-medium">{names?.[p.dataKey] ? `${names[p.dataKey]}: ` : ''}{format ? format(p.value) : p.value.toLocaleString(locale())} {unit}</p>
       ))}
     </div>
   )

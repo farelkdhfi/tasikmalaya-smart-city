@@ -1,3 +1,5 @@
+import { B, live } from '../lib/lang'
+
 // Standar Pertumbuhan Anak WHO: [bulan, median, -2 SD]. Panjang badan sampai 23 bulan, tinggi badan mulai 24 bulan.
 export const GROWTH = {
   L: {
@@ -21,13 +23,13 @@ export function whoAt(table, month) {
 }
 
 // Jadwal imunisasi rutin Kementerian Kesehatan (kemkes.go.id, 2025).
-export const VACCINES = [
-  { id: 'hb0', name: 'Hepatitis B (HB0)', month: 0, when: 'Kurang dari 24 jam' },
-  { id: 'm0', name: 'BCG, polio tetes 1', month: 0, when: 'Sebelum 1 bulan' },
-  { id: 'm2', name: 'DPT-HB-Hib 1, polio tetes 2, PCV 1, rotavirus 1', month: 2, when: '2 bulan' },
-  { id: 'm3', name: 'DPT-HB-Hib 2, polio tetes 3, PCV 2, rotavirus 2', month: 3, when: '3 bulan' },
-  { id: 'm4', name: 'DPT-HB-Hib 3, polio tetes 4, polio suntik 1, rotavirus 3', month: 4, when: '4 bulan' },
-  { id: 'm9', name: 'Campak-rubela 1, polio suntik 2', month: 9, when: '9 bulan' },
-  { id: 'm12', name: 'PCV 3', month: 12, when: '12 bulan' },
-  { id: 'm18', name: 'Campak-rubela 2, DPT-HB-Hib 4', month: 18, when: '18 bulan' },
-]
+export const VACCINES = live([
+  { id: 'hb0', name: 'Hepatitis B (HB0)', month: 0, when: B('Kurang dari 24 jam', 'Within 24 hours') },
+  { id: 'm0', name: B('BCG, polio tetes 1', 'BCG, oral polio 1'), month: 0, when: B('Sebelum 1 bulan', 'Before 1 month') },
+  { id: 'm2', name: B('DPT-HB-Hib 1, polio tetes 2, PCV 1, rotavirus 1', 'DPT-HB-Hib 1, oral polio 2, PCV 1, rotavirus 1'), month: 2, when: B('2 bulan', '2 months') },
+  { id: 'm3', name: B('DPT-HB-Hib 2, polio tetes 3, PCV 2, rotavirus 2', 'DPT-HB-Hib 2, oral polio 3, PCV 2, rotavirus 2'), month: 3, when: B('3 bulan', '3 months') },
+  { id: 'm4', name: B('DPT-HB-Hib 3, polio tetes 4, polio suntik 1, rotavirus 3', 'DPT-HB-Hib 3, oral polio 4, injected polio 1, rotavirus 3'), month: 4, when: B('4 bulan', '4 months') },
+  { id: 'm9', name: B('Campak-rubela 1, polio suntik 2', 'Measles-rubella 1, injected polio 2'), month: 9, when: B('9 bulan', '9 months') },
+  { id: 'm12', name: 'PCV 3', month: 12, when: B('12 bulan', '12 months') },
+  { id: 'm18', name: B('Campak-rubela 2, DPT-HB-Hib 4', 'Measles-rubella 2, DPT-HB-Hib 4'), month: 18, when: B('18 bulan', '18 months') },
+])

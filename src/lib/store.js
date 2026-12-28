@@ -1,4 +1,5 @@
 import { useCallback, useSyncExternalStore } from 'react'
+import { L } from './lang'
 
 // Semua data aplikasi disimpan di localStorage dengan awalan ini.
 const PREFIX = 'tsc:'
@@ -29,7 +30,7 @@ export function write(key, value) {
   } catch {
     // Data dari internet tetap boleh tampil walau tidak muat disimpan.
     if (!key.startsWith('cache:')) {
-      window.dispatchEvent(new CustomEvent('tsc:toast', { detail: { tone: 'danger', text: 'Tidak tersimpan. Penyimpanan browser penuh atau diblokir.' } }))
+      window.dispatchEvent(new CustomEvent('tsc:toast', { detail: { tone: 'danger', text: L('Tidak tersimpan. Penyimpanan browser penuh atau diblokir.', 'Not saved. Browser storage is full or blocked.') } }))
       return false
     }
   }
@@ -78,10 +79,10 @@ export function exportAll() {
 
 export function importAll(backup) {
   if (backup?.app !== 'tasikmalaya-smart-city' || typeof backup.data !== 'object' || backup.data === null) {
-    throw new Error('Berkas ini bukan cadangan dari Tasikmalaya Smart City.')
+    throw new Error(L('Berkas ini bukan cadangan dari Tasikmalaya Smart City.', 'This file is not a Tasikmalaya Smart City backup.'))
   }
   const entries = Object.entries(backup.data)
-  if (!entries.every(([k, v]) => write(k, v))) throw new Error('Sebagian data tidak muat di penyimpanan browser.')
+  if (!entries.every(([k, v]) => write(k, v))) throw new Error(L('Sebagian data tidak muat di penyimpanan browser.', 'Some data did not fit in browser storage.'))
   return entries.length
 }
 

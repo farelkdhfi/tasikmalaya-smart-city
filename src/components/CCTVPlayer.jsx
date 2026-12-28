@@ -4,6 +4,7 @@ import Hls from 'hls.js/light'
 import { streamUrl } from '../data/cctv'
 import { dateTime } from '../lib/format'
 import { toast } from '../lib/toast'
+import { L } from '../lib/lang'
 
 export default function CCTVPlayer({ camera }) {
   const [attempt, setAttempt] = useState(0)
@@ -66,10 +67,10 @@ function Stream({ camera, onRetry }) {
         a.download = `cctv-${camera.id}.jpg`
         a.click()
         setTimeout(() => URL.revokeObjectURL(a.href), 5000)
-        toast('Foto CCTV diunduh')
+        toast(L('Foto CCTV diunduh', 'CCTV photo downloaded'))
       }, 'image/jpeg', 0.9)
     } catch {
-      toast('Browser ini tidak mengizinkan foto dari siaran.', 'danger')
+      toast(L('Browser ini tidak mengizinkan foto dari siaran.', 'This browser does not allow photos of the stream.'), 'danger')
     }
   }
 
@@ -81,13 +82,13 @@ function Stream({ camera, onRetry }) {
   return (
     <figure>
       <div ref={frame} className="relative aspect-video overflow-hidden rounded-3xl border border-line bg-night">
-        <video ref={video} muted playsInline autoPlay className="size-full object-contain" aria-label={`Siaran CCTV ${camera.name}`} />
+        <video ref={video} muted playsInline autoPlay className="size-full object-contain" aria-label={L(`Siaran CCTV ${camera.name}`, `${camera.name} CCTV stream`)} />
         {state !== 'live' && (
           <div className="absolute inset-0 grid place-items-center bg-night p-4 text-center text-[15px] text-white">
-            {state === 'loading' ? <p role="status">Menyambungkan…</p> : (
+            {state === 'loading' ? <p role="status">{L('Menyambungkan…', 'Connecting…')}</p> : (
               <div>
-                <p>Kamera ini sedang tidak mengirim siaran.</p>
-                <button type="button" className="btn btn-secondary mt-3" onClick={onRetry}><RotateCw size={16} />Coba lagi</button>
+                <p>{L('Kamera ini sedang tidak mengirim siaran.', 'This camera is not streaming right now.')}</p>
+                <button type="button" className="btn btn-secondary mt-3" onClick={onRetry}><RotateCw size={16} />{L('Coba lagi', 'Try again')}</button>
               </div>
             )}
           </div>
@@ -96,8 +97,8 @@ function Stream({ camera, onRetry }) {
       <figcaption className="mt-2 flex items-center justify-between gap-3">
         <span className="font-medium">{camera.name}</span>
         <span className="flex">
-          <button type="button" className="btn-icon" onClick={snapshot} disabled={state !== 'live'} aria-label={`Ambil foto ${camera.name}`} title="Ambil foto"><Camera size={18} /></button>
-          <button type="button" className="btn-icon" onClick={fullscreen} disabled={state !== 'live'} aria-label={`Layar penuh ${camera.name}`} title="Layar penuh"><Maximize size={18} /></button>
+          <button type="button" className="btn-icon" onClick={snapshot} disabled={state !== 'live'} aria-label={L(`Ambil foto ${camera.name}`, `Take a photo of ${camera.name}`)} title={L('Ambil foto', 'Take photo')}><Camera size={18} /></button>
+          <button type="button" className="btn-icon" onClick={fullscreen} disabled={state !== 'live'} aria-label={L(`Layar penuh ${camera.name}`, `Full screen ${camera.name}`)} title={L('Layar penuh', 'Full screen')}><Maximize size={18} /></button>
         </span>
       </figcaption>
     </figure>

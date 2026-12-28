@@ -5,6 +5,7 @@ import { MoreLink, Page, Section, Segmented } from '../components/ui'
 import { CAMERAS, streamUrl } from '../data/cctv'
 import { useScene } from '../lib/useScene'
 import { useStore } from '../lib/store'
+import { L } from '../lib/lang'
 
 const DEFAULT = { layout: 2, ids: ['simpanglima', 'masjidagungptz'] }
 const LALIN = ['lalin', 'jalan']
@@ -36,32 +37,32 @@ export default function Traffic() {
 
   useScene(useMemo(() => ({
     markers: CAMERAS.filter((c) => c.point).map((c) => ({
-      id: c.id, point: c.point, label: c.name, sub: online[c.id] === false ? 'Tidak ada siaran' : ids.includes(c.id) ? 'Sedang ditampilkan' : 'Ketuk untuk menonton',
+      id: c.id, point: c.point, label: c.name, sub: online[c.id] === false ? L('Tidak ada siaran', 'No stream') : ids.includes(c.id) ? L('Sedang ditampilkan', 'Showing now') : L('Ketuk untuk menonton', 'Tap to watch'),
       tone: online[c.id] === false ? 'danger' : ids.includes(c.id) ? 'gold' : 'brand',
       onClick: () => { if (!ids.includes(c.id)) setView((v) => ({ ...v, ids: [c.id, ...ids].slice(0, v.layout) })); document.getElementById('layar')?.scrollIntoView({ behavior: 'smooth', block: 'start' }) },
     })),
   }), [online, ids, setView]))
 
   return (
-    <Page title="CCTV lalu lintas" lead="Siaran langsung kamera ATCS Kota Tasikmalaya."
-      actions={<Segmented label="Jumlah layar" value={view.layout} onChange={setLayout} options={[[1, '1 layar'], [2, '2 layar'], [4, '4 layar']]} />}>
+    <Page title={L('CCTV lalu lintas', 'Traffic CCTV')} lead={L('Siaran langsung kamera ATCS Kota Tasikmalaya.', 'Live Tasikmalaya City ATCS cameras.')}
+      actions={<Segmented label={L('Jumlah layar', 'Number of screens')} value={view.layout} onChange={setLayout} options={[[1, L('1 layar', '1 screen')], [2, L('2 layar', '2 screens')], [4, L('4 layar', '4 screens')]]} />}>
       <div id="layar" className={`grid scroll-mt-20 gap-6 ${view.layout > 1 ? 'md:grid-cols-2' : ''}`}>
         {ids.map((id) => <CCTVPlayer key={id} camera={CAMERAS.find((c) => c.id === id)} />)}
       </div>
-      <Section title="Semua kamera" note="Pilih kamera untuk ditampilkan. Pilihanmu diingat untuk kunjungan berikutnya." action={<MoreLink to="/Transport">Cari rute</MoreLink>}>
+      <Section title={L('Semua kamera', 'All cameras')} note={L('Pilih kamera untuk ditampilkan. Pilihanmu diingat untuk kunjungan berikutnya.', 'Choose which cameras to show. Your choice is remembered for next time.')} action={<MoreLink to="/Transport">{L('Cari rute', 'Find a route')}</MoreLink>}>
         <ul className="grid gap-x-10 border-t border-line md:grid-cols-2">
           {CAMERAS.map((c) => (
             <li key={c.id} className="flex items-center justify-between gap-4 border-b border-line py-3">
               <div>
                 <p className="font-medium">{c.name}</p>
-                <p className={`text-[15px] ${online[c.id] === false ? 'text-danger' : 'text-muted'}`}>{online[c.id] === undefined ? 'Memeriksa…' : online[c.id] ? 'Siaran aktif' : 'Tidak ada siaran'}</p>
+                <p className={`text-[15px] ${online[c.id] === false ? 'text-danger' : 'text-muted'}`}>{online[c.id] === undefined ? L('Memeriksa…', 'Checking…') : online[c.id] ? L('Siaran aktif', 'Streaming') : L('Tidak ada siaran', 'No stream')}</p>
               </div>
-              <button type="button" aria-pressed={ids.includes(c.id)} className="btn btn-secondary" disabled={ids.length === 1 && ids[0] === c.id} onClick={() => toggle(c.id)}>{ids.includes(c.id) ? 'Sembunyikan' : 'Tampilkan'}</button>
+              <button type="button" aria-pressed={ids.includes(c.id)} className="btn btn-secondary" disabled={ids.length === 1 && ids[0] === c.id} onClick={() => toggle(c.id)}>{ids.includes(c.id) ? L('Sembunyikan', 'Hide') : L('Tampilkan', 'Show')}</button>
             </li>
           ))}
         </ul>
       </Section>
-      <ReportCenter categories={LALIN} title="Laporan jalan" />
+      <ReportCenter categories={LALIN} title={L('Laporan jalan', 'Road reports')} />
     </Page>
   )
 }

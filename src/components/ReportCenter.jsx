@@ -3,10 +3,11 @@ import { useMemo, useState } from 'react'
 import { copy, share, shrinkImage, waLink } from '../lib/files'
 import { dateTime, relative, useNow } from '../lib/format'
 import { locate, mapsLink, reverse } from '../lib/geo'
-import { CATEGORIES, reportText, STATUS, useReports } from '../lib/reports'
+import { CATEGORIES, STATUS, logText, reportText, useReports } from '../lib/reports'
 import { toast } from '../lib/toast'
 import MapView from './MapView'
 import { Badge, DeleteButton, Dialog, Empty, Field, Notice, Section, Segmented } from './ui'
+import { L } from '../lib/lang'
 
 function ReportForm({ categories, preset, onSave }) {
   const [category, setCategory] = useState(preset?.category ?? categories[0])
@@ -35,31 +36,31 @@ function ReportForm({ categories, preset, onSave }) {
 
   return (
     <form className="space-y-5" onSubmit={(e) => { e.preventDefault(); onSave({ category, title: title.trim(), desc: desc.trim(), place: place.trim(), point, photo }) }}>
-      <Field label="Jenis masalah">
+      <Field label={L('Jenis masalah', 'Type of problem')}>
         <select className="input" value={category} onChange={(e) => setCategory(e.target.value)}>
           {categories.map((c) => <option key={c} value={c}>{CATEGORIES[c].label}</option>)}
         </select>
       </Field>
-      <Field label="Apa yang terjadi?">
-        <input className="input" required maxLength={90} pattern=".*\S.*" title="Tulis judul laporan" value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Lampu jalan mati di depan SDN" />
+      <Field label={L('Apa yang terjadi?', 'What happened?')}>
+        <input className="input" required maxLength={90} pattern=".*\S.*" title={L('Tulis judul laporan', 'Enter a report title')} value={title} onChange={(e) => setTitle(e.target.value)} placeholder={L('Lampu jalan mati di depan SDN', 'Street light out in front of the school')} />
       </Field>
-      <Field label="Rincian" hint="Sejak kapan, dan apa akibatnya.">
+      <Field label={L('Rincian', 'Details')} hint={L('Sejak kapan, dan apa akibatnya.', 'Since when, and what it has caused.')}>
         <textarea className="input" rows={3} maxLength={1000} value={desc} onChange={(e) => setDesc(e.target.value)} />
       </Field>
       <div>
-        <Field label="Lokasi"><input className="input" value={place} onChange={(e) => setPlace(e.target.value)} placeholder="Nama jalan atau patokan" /></Field>
-        <div className="mt-3"><MapView onPick={setLocation} picked={point} center={point ?? undefined} zoom={point ? 16 : 13} className="h-52" label="Pilih titik lokasi" /></div>
+        <Field label={L('Lokasi', 'Location')}><input className="input" value={place} onChange={(e) => setPlace(e.target.value)} placeholder={L('Nama jalan atau patokan', 'Street name or landmark')} /></Field>
+        <div className="mt-3"><MapView onPick={setLocation} picked={point} center={point ?? undefined} zoom={point ? 16 : 13} className="h-52" label={L('Pilih titik lokasi', 'Choose a location')} /></div>
         <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
-          <p className="text-sm text-muted">Ketuk peta untuk menandai titiknya.</p>
-          <button type="button" className="btn btn-ghost" onClick={useMine} disabled={busy}><LocateFixed size={16} />{busy ? 'Membaca lokasi…' : 'Pakai lokasi saya'}</button>
+          <p className="text-sm text-muted">{L('Ketuk peta untuk menandai titiknya.', 'Tap the map to mark the spot.')}</p>
+          <button type="button" className="btn btn-ghost" onClick={useMine} disabled={busy}><LocateFixed size={16} />{busy ? L('Membaca lokasi…', 'Reading location…') : L('Pakai lokasi saya', 'Use my location')}</button>
         </div>
       </div>
       <div className="flex items-center gap-4">
-        {photo && <img src={photo} alt="Foto laporan" className="size-20 rounded-lg object-cover" />}
-        <label className="btn btn-secondary cursor-pointer focus-within:outline-2 focus-within:outline-brand"><ImagePlus size={17} />{photo ? 'Ganti foto' : 'Tambah foto'}<input type="file" accept="image/*" className="sr-only" onChange={addPhoto} /></label>
-        {photo && <button type="button" className="btn btn-ghost" onClick={() => setPhoto(null)}>Hapus foto</button>}
+        {photo && <img src={photo} alt={L('Foto laporan', 'Report photo')} className="size-20 rounded-lg object-cover" />}
+        <label className="btn btn-secondary cursor-pointer focus-within:outline-2 focus-within:outline-brand"><ImagePlus size={17} />{photo ? L('Ganti foto', 'Change photo') : L('Tambah foto', 'Add photo')}<input type="file" accept="image/*" className="sr-only" onChange={addPhoto} /></label>
+        {photo && <button type="button" className="btn btn-ghost" onClick={() => setPhoto(null)}>{L('Hapus foto', 'Remove photo')}</button>}
       </div>
-      <button className="btn btn-primary w-full">Simpan laporan</button>
+      <button className="btn btn-primary w-full">{L('Simpan laporan', 'Save report')}</button>
     </form>
   )
 }
@@ -71,27 +72,27 @@ function Detail({ report: r, onEdit, setStatus, remove }) {
       <div className="flex flex-wrap items-center gap-2"><Badge tone={STATUS[r.status].tone}>{STATUS[r.status].label}</Badge><span className="text-[15px] text-muted">{CATEGORIES[r.category].label}, {dateTime(r.at)}</span></div>
       {r.desc && <p className="whitespace-pre-wrap">{r.desc}</p>}
       {r.photo && <img src={r.photo} alt="" className="max-h-80 w-full rounded-xl object-cover" />}
-      {(r.place || r.point) && <p className="text-[15px]">{r.place}{r.point && <> <a className="link" href={mapsLink(r.point)} target="_blank" rel="noreferrer">Buka peta</a></>}</p>}
+      {(r.place || r.point) && <p className="text-[15px]">{r.place}{r.point && <> <a className="link" href={mapsLink(r.point)} target="_blank" rel="noreferrer">{L('Buka peta', 'Open map')}</a></>}</p>}
       {r.status === 'draf' && (
-        <Notice tone="warn">Laporan ini baru tersimpan di browser kamu, belum sampai ke petugas. Kirim lewat WhatsApp ke RT, kelurahan, atau dinas terkait. Kalau ada yang terancam bahaya, telepon 112.</Notice>
+        <Notice tone="warn">{L('Laporan ini baru tersimpan di browser kamu, belum sampai ke petugas. Kirim lewat WhatsApp ke RT, kelurahan, atau dinas terkait. Kalau ada yang terancam bahaya, telepon 112.', 'This report is only saved in your browser and has not reached any officer yet. Send it by WhatsApp to your neighbourhood head, the village office or the relevant agency. If anyone is in danger, call 112.')}</Notice>
       )}
       <div className="flex flex-wrap gap-2">
-        <a className="btn btn-primary" href={waLink(text)} target="_blank" rel="noreferrer">Kirim lewat WhatsApp</a>
-        <button type="button" className="btn btn-secondary" onClick={() => share(r.title, text)}><Share2 size={16} />Bagikan</button>
-        <button type="button" className="btn btn-secondary" onClick={() => copy(text)}><Copy size={16} />Salin teks</button>
+        <a className="btn btn-primary" href={waLink(text)} target="_blank" rel="noreferrer">{L('Kirim lewat WhatsApp', 'Send by WhatsApp')}</a>
+        <button type="button" className="btn btn-secondary" onClick={() => share(r.title, text)}><Share2 size={16} />{L('Bagikan', 'Share')}</button>
+        <button type="button" className="btn btn-secondary" onClick={() => copy(text)}><Copy size={16} />{L('Salin teks', 'Copy text')}</button>
         <a className="btn btn-secondary" href="tel:112"><Phone size={16} />112</a>
       </div>
-      <Field label="Status">
-        <select className="input" value={r.status} onChange={(e) => { if (setStatus(r.id, e.target.value)) toast('Status diperbarui') }}>
+      <Field label={L('Status', 'Status')}>
+        <select className="input" value={r.status} onChange={(e) => { if (setStatus(r.id, e.target.value)) toast(L('Status diperbarui', 'Status updated')) }}>
           {Object.entries(STATUS).map(([id, s]) => <option key={id} value={id}>{s.label}</option>)}
         </select>
       </Field>
       <div>
-        <h3 className="mb-2 text-[15px] font-medium">Riwayat</h3>
-        <ul className="space-y-1 text-[15px] text-muted">{r.log.map((l, i) => <li key={i}>{dateTime(l.at)}: {l.text}</li>)}</ul>
+        <h3 className="mb-2 text-[15px] font-medium">{L('Riwayat', 'History')}</h3>
+        <ul className="space-y-1 text-[15px] text-muted">{r.log.map((l, i) => <li key={i}>{dateTime(l.at)}: {logText(l)}</li>)}</ul>
       </div>
       <div className="flex justify-between border-t border-line pt-4">
-        <button type="button" className="btn btn-ghost" onClick={onEdit}>Ubah laporan</button>
+        <button type="button" className="btn btn-ghost" onClick={onEdit}>{L('Ubah laporan', 'Edit report')}</button>
         <DeleteButton onDelete={remove} />
       </div>
     </div>
@@ -100,7 +101,7 @@ function Detail({ report: r, onEdit, setStatus, remove }) {
 
 const ALL = Object.keys(CATEGORIES)
 
-export default function ReportCenter({ categories = ALL, title = 'Laporan kamu', note, preset, showMap = false, onClosePreset }) {
+export default function ReportCenter({ categories = ALL, title = L('Laporan kamu', 'Your reports'), note, preset, showMap = false, onClosePreset }) {
   const { reports, add, edit, setStatus, remove } = useReports()
   const now = useNow()
   const [form, setForm] = useState(preset ?? null)
@@ -117,28 +118,28 @@ export default function ReportCenter({ categories = ALL, title = 'Laporan kamu',
   const close = () => { setForm(null); onClosePreset?.() }
   const save = (data) => {
     if (form.id) {
-      if (edit(form.id, data)) { toast('Laporan diperbarui'); setOpenId(form.id); close() }
+      if (edit(form.id, data)) { toast(L('Laporan diperbarui', 'Report updated')); setOpenId(form.id); close() }
       return
     }
     const item = add(data)
-    if (item) { toast('Laporan disimpan'); setOpenId(item.id); close() }
+    if (item) { toast(L('Laporan disimpan', 'Report saved')); setOpenId(item.id); close() }
   }
-  const newButton = <button type="button" className="btn btn-primary" onClick={() => setForm({})}><Plus size={17} />Buat laporan</button>
+  const newButton = <button type="button" className="btn btn-primary" onClick={() => setForm({})}><Plus size={17} />{L('Buat laporan', 'New report')}</button>
 
   return (
     <Section title={title} note={note} action={mine.length > 0 && newButton}>
       {mine.length === 0 ? (
-        <Empty action={newButton}>Belum ada laporan. Catat masalahnya lengkap dengan foto dan titik peta, lalu kirim ke petugas lewat WhatsApp.</Empty>
+        <Empty action={newButton}>{L('Belum ada laporan. Catat masalahnya lengkap dengan foto dan titik peta, lalu kirim ke petugas lewat WhatsApp.', 'No reports yet. Record the problem with a photo and a map pin, then send it to an officer by WhatsApp.')}</Empty>
       ) : (
         <>
           {(showMap || mine.length > 4) && (
             <div className="mb-4 flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
-              <Segmented label="Saring status" value={filter} onChange={setFilter} options={[['semua', 'Semua'], ['draf', 'Belum'], ['kirim', 'Disampaikan'], ['selesai', 'Selesai']]} />
-              <input className="input md:max-w-64" type="search" placeholder="Cari laporan" aria-label="Cari laporan" value={query} onChange={(e) => setQuery(e.target.value)} />
+              <Segmented label={L('Saring status', 'Filter by status')} value={filter} onChange={setFilter} options={[['semua', L('Semua', 'All')], ['draf', L('Belum', 'Not sent')], ['kirim', L('Disampaikan', 'Sent')], ['selesai', L('Selesai', 'Done')]]} />
+              <input className="input md:max-w-64" type="search" placeholder={L('Cari laporan', 'Search reports')} aria-label={L('Cari laporan', 'Search reports')} value={query} onChange={(e) => setQuery(e.target.value)} />
             </div>
           )}
           <div className={showMap ? 'grid gap-6 lg:grid-cols-[1fr_1.1fr]' : ''}>
-            {list.length === 0 ? <p className="py-6 text-muted">Tidak ada laporan yang cocok dengan saringan ini.</p> : (
+            {list.length === 0 ? <p className="py-6 text-muted">{L('Tidak ada laporan yang cocok dengan saringan ini.', 'No reports match this filter.')}</p> : (
               <ul className="self-start divide-y divide-line border-y border-line">
                 {list.map((r) => (
                   <li key={r.id}>
@@ -154,15 +155,15 @@ export default function ReportCenter({ categories = ALL, title = 'Laporan kamu',
                 ))}
               </ul>
             )}
-            {showMap && <MapView markers={markers} fit className="h-80 lg:h-115" label="Peta laporan" />}
+            {showMap && <MapView markers={markers} fit className="h-80 lg:h-115" label={L('Peta laporan', 'Report map')} />}
           </div>
         </>
       )}
-      <Dialog open={form !== null} onClose={close} title={form?.id ? 'Ubah laporan' : 'Buat laporan'}>
+      <Dialog open={form !== null} onClose={close} title={form?.id ? L('Ubah laporan', 'Edit report') : L('Buat laporan', 'New report')}>
         <ReportForm categories={categories} preset={form} onSave={save} />
       </Dialog>
       <Dialog open={!!opened && form === null} onClose={() => setOpenId(null)} title={opened?.title ?? ''}>
-        {opened && <Detail report={opened} setStatus={setStatus} onEdit={() => setForm(opened)} remove={() => { remove(opened.id); setOpenId(null); toast('Laporan dihapus') }} />}
+        {opened && <Detail report={opened} setStatus={setStatus} onEdit={() => setForm(opened)} remove={() => { remove(opened.id); setOpenId(null); toast(L('Laporan dihapus', 'Report deleted')) }} />}
       </Dialog>
     </Section>
   )

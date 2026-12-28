@@ -7,14 +7,15 @@ import { askAI, hasAI } from './groq'
 import { NONE } from './reports'
 import { read, uid, useStore, write } from './store'
 import { toast } from './toast'
+import { L, getLang } from './lang'
 
 const Recognition = window.SpeechRecognition ?? window.webkitSpeechRecognition
 const canSpeak = 'speechSynthesis' in window
-const plain = (md) => md.replace(/[*_#`>]/g, '').replace(/^- /gm, '').replace(/\[(.*?)\]\(.*?\)/g, '$1').replace(/°C?/g, ' derajat')
+const plain = (md) => md.replace(/[*_#`>]/g, '').replace(/^- /gm, '').replace(/\[(.*?)\]\(.*?\)/g, '$1').replace(/°C?/g, L(' derajat', ' degrees'))
 
 async function think(text, history) {
   let local
-  try { local = await answerLocal(text) } catch { return { text: 'Datanya belum bisa diambil. Periksa koneksi internet, lalu tanyakan lagi.', links: [] } }
+  try { local = await answerLocal(text) } catch { return { text: L('Datanya belum bisa diambil. Periksa koneksi internet, lalu tanyakan lagi.', 'The data could not be loaded. Check your internet connection and ask again.'), links: [] } }
   if (local) return local
   if (hasAI) {
     try { return { text: await askAI(history, cityContext()), links: [], ai: true } } catch { /* lanjut ke saran halaman */ }
@@ -53,8 +54,8 @@ export function useAssistant({ page = false } = {}) {
     if (!canSpeak) return
     speechSynthesis.cancel()
     const u = new SpeechSynthesisUtterance(plain(text).slice(0, 600))
-    u.lang = 'id-ID'
-    const id = speechSynthesis.getVoices().find((v) => v.lang.toLowerCase().startsWith('id'))
+    u.lang = getLang() === 'en' ? 'en-US' : 'id-ID'
+    const id = speechSynthesis.getVoices().find((v) => v.lang.toLowerCase().startsWith(getLang()))
     if (id) u.voice = id
     u.onstart = () => { clearTimeout(timer.current); setMood(urgent ? 'alert' : 'speaking') }
     u.onend = () => setMood('idle')
@@ -102,7 +103,7 @@ export function useAssistant({ page = false } = {}) {
     if (rec.current) { rec.current.stop(); return }
     if (canSpeak) speechSynthesis.cancel()
     const r = new Recognition()
-    r.lang = 'id-ID'; r.interimResults = true; r.maxAlternatives = 1
+    r.lang = getLang() === 'en' ? 'en-US' : 'id-ID'; r.interimResults = true; r.maxAlternatives = 1
     let final = ''
     r.onstart = () => { clearTimeout(timer.current); setHeard(''); setMood('listening') }
     r.onresult = (e) => {
@@ -111,9 +112,9 @@ export function useAssistant({ page = false } = {}) {
       if (e.results[e.results.length - 1].isFinal) final = t
     }
     r.onerror = (e) => {
-      if (e.error === 'not-allowed' || e.error === 'service-not-allowed') toast('Izin mikrofon ditolak. Aktifkan mikrofon untuk situs ini di pengaturan browser.', 'danger')
-      else if (e.error === 'no-speech') toast('Tidak ada suara yang terdengar. Coba lagi lebih dekat ke mikrofon.')
-      else if (e.error !== 'aborted') toast('Suara belum bisa dikenali di browser ini. Ketik saja pertanyaannya.', 'danger')
+      if (e.error === 'not-allowed' || e.error === 'service-not-allowed') toast(L('Izin mikrofon ditolak. Aktifkan mikrofon untuk situs ini di pengaturan browser.', 'Microphone access was denied. Allow it for this site in your browser settings.'), 'danger')
+      else if (e.error === 'no-speech') toast(L('Tidak ada suara yang terdengar. Coba lagi lebih dekat ke mikrofon.', 'No speech was heard. Try again closer to the microphone.'))
+      else if (e.error !== 'aborted') toast(L('Suara belum bisa dikenali di browser ini. Ketik saja pertanyaannya.', 'Speech cannot be recognised in this browser. Type your question instead.'), 'danger')
     }
     r.onend = () => {
       rec.current = null

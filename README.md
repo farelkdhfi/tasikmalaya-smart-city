@@ -17,6 +17,10 @@ Juara Harapan 2, FIT Competition 2024. Proyek mandiri, bukan kanal resmi Pemerin
 
 Hologram payung geulis yang berubah sesuai keadaan: mendengarkan, berpikir, menjawab, atau darurat. Bisa diajak bicara (browser yang mendukung pengenalan suara) dan mengendalikan kota, misalnya "terbang ke Situ Gede", "ubah kota jadi malam", atau "buka CCTV".
 
+## Bahasa
+
+Indonesia dan Inggris, bisa diganti langsung dari menu tanpa memuat ulang halaman. Teks kedua bahasa ditulis berdampingan dengan `L('Simpan', 'Save')` dari `src/lib/lang.js`.
+
 ## Fitur
 
 **Kota**

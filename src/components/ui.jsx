@@ -3,6 +3,7 @@ import { useEffect, useId, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useStage } from '../lib/useScene'
 import StageTools from './StageTools'
+import { L } from '../lib/lang'
 
 const TONES = {
   neutral: 'bg-wash text-muted', brand: 'bg-brand-soft text-brand', ok: 'bg-ok-soft text-ok',
@@ -83,7 +84,7 @@ export function Dialog({ open, onClose, title, children, wide }) {
         <div className="p-5 sm:p-7">
           <div className="mb-5 flex items-start justify-between gap-4">
             <h2 id={titleId} className="text-xl font-semibold">{title}</h2>
-            <button type="button" className="btn-icon -mt-1.5 -mr-2" onClick={onClose} aria-label="Tutup"><X size={20} /></button>
+            <button type="button" className="btn-icon -mt-1.5 -mr-2" onClick={onClose} aria-label={L('Tutup', 'Close')}><X size={20} /></button>
           </div>
           {children}
         </div>
@@ -140,7 +141,7 @@ export function Stats({ items }) {
 }
 
 // Dua ketukan untuk menghapus, tanpa dialog yang memutus alur.
-export function DeleteButton({ onDelete, label = 'Hapus', className = 'btn btn-ghost text-danger! hover:bg-danger-soft!' }) {
+export function DeleteButton({ onDelete, label = L('Hapus', 'Delete'), className = 'btn btn-ghost text-danger! hover:bg-danger-soft!' }) {
   const [armed, setArmed] = useState(false)
   useEffect(() => {
     if (!armed) return
@@ -149,7 +150,7 @@ export function DeleteButton({ onDelete, label = 'Hapus', className = 'btn btn-g
   }, [armed])
   return (
     <button type="button" className={className} onClick={() => (armed ? onDelete() : setArmed(true))}>
-      {armed ? 'Yakin hapus?' : label}
+      {armed ? L('Yakin hapus?', 'Sure, delete?') : label}
     </button>
   )
 }
@@ -184,7 +185,7 @@ export function MoreLink({ to, children }) {
 export function LoadState({ failed, children }) {
   return (
     <div className="rounded-xl bg-wash px-5 py-10 text-[15px] text-muted" role="status">
-      {failed ? children ?? 'Data belum bisa diambil. Periksa koneksi internet, lalu tekan Perbarui.' : 'Mengambil data…'}
+      {failed ? children ?? L('Data belum bisa diambil. Periksa koneksi internet, lalu tekan Perbarui.', 'The data could not be loaded. Check your internet connection, then press Refresh.') : L('Mengambil data…', 'Loading…')}
     </div>
   )
 }

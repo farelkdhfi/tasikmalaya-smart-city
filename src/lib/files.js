@@ -1,4 +1,5 @@
 import { toast } from './toast'
+import { L } from './lang'
 
 export function download(name, content, type = 'text/plain') {
   const blob = content instanceof Blob ? content : new Blob([content], { type: `${type};charset=utf-8` })
@@ -46,7 +47,7 @@ export function shrinkImage(file, max = 900) {
       URL.revokeObjectURL(url)
       resolve(c.toDataURL('image/jpeg', 0.7))
     }
-    img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('Gambar tidak bisa dibaca. Coba foto JPG atau PNG.')) }
+    img.onerror = () => { URL.revokeObjectURL(url); reject(new Error(L('Gambar tidak bisa dibaca. Coba foto JPG atau PNG.', 'The image could not be read. Try a JPG or PNG photo.'))) }
     img.src = url
   })
 }
@@ -54,9 +55,9 @@ export function shrinkImage(file, max = 900) {
 export async function copy(text) {
   try {
     await navigator.clipboard.writeText(text)
-    toast('Teks disalin')
+    toast(L('Teks disalin', 'Text copied'))
   } catch {
-    toast('Browser menolak akses papan klip. Pilih teksnya lalu salin manual.', 'danger')
+    toast(L('Browser menolak akses papan klip. Pilih teksnya lalu salin manual.', 'The browser blocked the clipboard. Select the text and copy it yourself.'), 'danger')
   }
 }
 

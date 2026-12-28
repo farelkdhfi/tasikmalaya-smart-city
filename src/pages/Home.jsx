@@ -14,25 +14,26 @@ import { useScene, useStage } from '../lib/useScene'
 import { aqiLevel, nextHours, sky, useAir, useDistrict, useWeather } from '../lib/weather'
 import { flyTo, getProgress, onProgress, setForecast, setView } from '../world/bridge'
 import { PLACES, VIEWS } from '../world/views'
+import { B, L, live, locale } from '../lib/lang'
 
-const INTRO = {
-  kota: 'Cuaca per kecamatan, rute, kesehatan, agenda, dan sampah. Semuanya terikat ke peta kota yang sama.',
-  keamanan: 'Kamera ATCS, nomor darurat, gempa BMKG, dan kantor polisi terdekat.',
-  belajar: 'Kelas singkat, pemeriksa penipuan, jejak karbon, dan tumbuh kembang anak.',
-}
+const INTRO = live({
+  kota: B('Cuaca per kecamatan, rute, kesehatan, agenda, dan sampah. Semuanya terikat ke peta kota yang sama.', 'Weather by district, routes, health, a calendar and waste. All tied to the same city map.'),
+  keamanan: B('Kamera ATCS, nomor darurat, gempa BMKG, dan kantor polisi terdekat.', 'ATCS cameras, emergency numbers, BMKG earthquakes and the nearest police station.'),
+  belajar: B('Kelas singkat, pemeriksa penipuan, jejak karbon, dan tumbuh kembang anak.', 'Short classes, a scam checker, your carbon footprint and child growth.'),
+})
 
 function rainLine(hours) {
   const top = hours.slice(0, 14).reduce((a, b) => (b.chance > a.chance ? b : a))
-  if (top.chance < 40) return 'Kecil kemungkinan hujan.'
-  if (top === hours[0]) return `Peluang hujan ${top.chance}% saat ini.`
-  return `Peluang hujan tertinggi ${top.chance}% pukul ${time(top.t)}.`
+  if (top.chance < 40) return L('Kecil kemungkinan hujan.', 'Rain is unlikely.')
+  if (top === hours[0]) return L(`Peluang hujan ${top.chance}% saat ini.`, `${top.chance}% chance of rain right now.`)
+  return L(`Peluang hujan tertinggi ${top.chance}% pukul ${time(top.t)}.`, `Highest chance of rain ${top.chance}% at ${time(top.t)}.`)
 }
 
 function Loading() {
   const p = useSyncExternalStore(onProgress, getProgress)
   const [lite] = useStore('lite', false)
   if (lite || p >= 1) return null
-  return <p className="text-[15px] text-muted" role="status">Membangun kota dari peta, {Math.round(p * 100)}%</p>
+  return <p className="text-[15px] text-muted" role="status">{L('Membangun kota dari peta, ', 'Building the city from the map, ')}{Math.round(p * 100)}%</p>
 }
 
 function Group({ group, right }) {
@@ -83,14 +84,14 @@ export default function Home() {
     const pin = (id, point, label, sub, to, tone) => ({ id, point, label, sub, tone, onClick: () => navigate(to) })
     return {
       markers: [
-        pin('cctv', PLACES['simpang lima'], 'Simpang Lima', 'CCTV langsung', '/traffic'),
-        pin('alun', PLACES['alun-alun'], 'Alun-Alun', 'Agenda', '/Calendar', 'gold'),
-        pin('rsud', [-7.33217, 108.22525], 'RSUD dr. Soekardjo', 'Kesehatan', '/Health', 'danger'),
-        ...open.filter((r) => r.point).slice(0, 5).map((r) => pin(r.id, r.point, r.title, 'Laporan kamu', '/laporan', 'warn')),
-        pin('polres', [-7.30799, 108.19616], 'Polres', 'Kepolisian', '/police-call-center'),
-        pin('unsil', PLACES.unsil, 'Unsil', 'Akademi digital', '/education-center'),
-        pin('situ', PLACES['situ gede'], 'Situ Gede', 'Jejak karbon', '/green', 'ok'),
-        { id: 'galunggung', point: [-7.25, 108.058], label: 'Gunung Galunggung', sub: '2.168 m', tone: 'muted', height: 285, scale: 0.2 },
+        pin('cctv', PLACES['simpang lima'], 'Simpang Lima', L('CCTV langsung', 'Live CCTV'), '/traffic'),
+        pin('alun', PLACES['alun-alun'], 'Alun-Alun', L('Agenda', 'Calendar'), '/Calendar', 'gold'),
+        pin('rsud', [-7.33217, 108.22525], 'RSUD dr. Soekardjo', L('Kesehatan', 'Health'), '/Health', 'danger'),
+        ...open.filter((r) => r.point).slice(0, 5).map((r) => pin(r.id, r.point, r.title, L('Laporan kamu', 'Your reports'), '/laporan', 'warn')),
+        pin('polres', [-7.30799, 108.19616], 'Polres', L('Kepolisian', 'Police'), '/police-call-center'),
+        pin('unsil', PLACES.unsil, 'Unsil', L('Akademi digital', 'Digital academy'), '/education-center'),
+        pin('situ', PLACES['situ gede'], 'Situ Gede', L('Jejak karbon', 'Carbon footprint'), '/green', 'ok'),
+        { id: 'galunggung', point: [-7.25, 108.058], label: L('Gunung Galunggung', 'Mount Galunggung'), sub: '2.168 m', tone: 'muted', height: 285, scale: 0.2 },
       ],
     }
   }, [navigate, open]))
@@ -121,44 +122,44 @@ export default function Home() {
           <div data-reserve className="max-w-xl">
             <div className="flex flex-wrap items-center gap-x-4 gap-y-2 pr-24 text-[15px] sm:pr-0">
               <p>{fullDate(now)}</p>
-              <label className="pointer-events-auto flex items-center gap-2">Kecamatan
+              <label className="pointer-events-auto flex items-center gap-2">{L('Kecamatan', 'District')}
                 <select className="input w-auto! py-1!" value={district} onChange={(e) => setDistrict(e.target.value)}>
                   {DISTRICTS.map((d) => <option key={d.name}>{d.name}</option>)}
                 </select>
               </label>
             </div>
             <h1 className="mt-5 text-[38px] leading-[1.06] font-medium sm:text-[52px] md:text-[64px]">
-              {w ? <>{district} {Math.round(w.temp)}°, {sky(w.code).toLowerCase()}. {hours.length > 0 && rainLine(hours)}</> : 'Tasikmalaya hari ini.'}
+              {w ? <>{district} {Math.round(w.temp)}°, {sky(w.code).toLowerCase()}. {hours.length > 0 && rainLine(hours)}</> : L('Tasikmalaya hari ini.', 'Tasikmalaya today.')}
             </h1>
             <div className="pointer-events-auto mt-6 flex flex-wrap gap-2">
-              <Link to="/laporan?baru=1" className="btn btn-primary">Buat laporan</Link>
-              <Link to="/traffic" className="btn btn-secondary">Lihat CCTV</Link>
-              <Link to="/Transport" className="btn btn-secondary">Cari rute</Link>
+              <Link to="/laporan?baru=1" className="btn btn-primary">{L('Buat laporan', 'New report')}</Link>
+              <Link to="/traffic" className="btn btn-secondary">{L('Lihat CCTV', 'Watch CCTV')}</Link>
+              <Link to="/Transport" className="btn btn-secondary">{L('Cari rute', 'Find a route')}</Link>
             </div>
           </div>
         </div>
         <div data-reserve className="relative mx-auto w-full max-w-6xl px-4 pt-6 pb-6 sm:px-6 lg:pr-56">
           <Loading />
           {hours.length > 1 ? <DayRidge hours={hours} onSelect={scrub} /> : (
-            <p className="py-6 text-muted" role="status">{weather.failed ? 'Cuaca belum bisa diambil. Periksa koneksi internet.' : 'Mengambil cuaca…'}</p>
+            <p className="py-6 text-muted" role="status">{weather.failed ? L('Cuaca belum bisa diambil. Periksa koneksi internet.', 'The weather could not be loaded. Check your internet connection.') : L('Mengambil cuaca…', 'Loading weather…')}</p>
           )}
         </div>
       </section>
 
-      <section aria-label="Ringkasan" className="border-y border-line bg-night">
+      <section aria-label={L('Ringkasan', 'Summary')} className="border-y border-line bg-night">
         <div className="mx-auto grid max-w-6xl px-4 sm:px-6 md:grid-cols-3 md:divide-x md:divide-line">
           <Link to="/Information" className="group border-b border-line py-5 md:border-b-0 md:pr-6">
-            <p className="text-[15px] text-muted">Kualitas udara</p>
-            <p className="mt-1 font-display text-lg font-semibold group-hover:text-gold">{air.data ? `${aqiLevel(air.data.now.aqi).label}, indeks ${air.data.now.aqi}` : air.failed ? 'Belum bisa diambil' : 'Mengambil data…'}</p>
+            <p className="text-[15px] text-muted">{L('Kualitas udara', 'Air quality')}</p>
+            <p className="mt-1 font-display text-lg font-semibold group-hover:text-gold">{air.data ? L(`${aqiLevel(air.data.now.aqi).label}, indeks ${air.data.now.aqi}`, `${aqiLevel(air.data.now.aqi).label}, index ${air.data.now.aqi}`) : air.failed ? L('Belum bisa diambil', 'Could not be loaded') : L('Mengambil data…', 'Loading…')}</p>
           </Link>
           <Link to="/regional-disaster" className="group border-b border-line py-5 md:border-b-0 md:px-6">
-            <p className="text-[15px] text-muted">Gempa terbaru yang paling dekat</p>
-            <p className="mt-1 font-display text-lg font-semibold group-hover:text-gold">{quake ? `M${quake.mag.toLocaleString('id-ID')}, ${quake.km} km dari kota, ${relative(quake.t, now)}` : quakes.failed ? 'Belum bisa diambil' : 'Mengambil data…'}</p>
+            <p className="text-[15px] text-muted">{L('Gempa terbaru yang paling dekat', 'Nearest recent earthquake')}</p>
+            <p className="mt-1 font-display text-lg font-semibold group-hover:text-gold">{quake ? L(`M${quake.mag.toLocaleString(locale())}, ${quake.km} km dari kota, ${relative(quake.t, now)}`, `M${quake.mag.toLocaleString(locale())}, ${quake.km} km from the city, ${relative(quake.t, now)}`) : quakes.failed ? L('Belum bisa diambil', 'Could not be loaded') : L('Mengambil data…', 'Loading…')}</p>
           </Link>
           <Link to={open.length || !upcoming ? '/laporan' : '/Calendar'} className="group py-5 md:pl-6">
-            <p className="text-[15px] text-muted">{open.length || !upcoming ? 'Laporan kamu' : 'Agenda berikutnya'}</p>
+            <p className="text-[15px] text-muted">{open.length || !upcoming ? L('Laporan kamu', 'Your reports') : L('Agenda berikutnya', 'Next event')}</p>
             <p className="mt-1 font-display text-lg font-semibold group-hover:text-gold">
-              {open.length ? `${open.length} belum selesai` : upcoming ? `${upcoming.title}, ${relative(at(upcoming.date, upcoming.time || '08:00'), now)}` : 'Belum ada laporan'}
+              {open.length ? L(`${open.length} belum selesai`, `${open.length} still open`) : upcoming ? `${upcoming.title}, ${relative(at(upcoming.date, upcoming.time || '08:00'), now)}` : L('Belum ada laporan', 'No reports yet')}
             </p>
           </Link>
         </div>
@@ -170,11 +171,11 @@ export default function Home() {
         <div className="mx-auto grid w-full max-w-6xl items-center gap-6 px-4 sm:px-6 lg:grid-cols-2">
           <Hologram mood="idle" onTap={() => openAssistant()} className="pointer-events-auto h-80 w-full lg:h-140" />
           <div data-reserve className="rounded-3xl glass pointer-events-auto border border-line p-6 sm:p-8">
-            <h2 className="text-[34px] leading-tight font-semibold">Bicara dengan kotanya</h2>
-            <p className="mt-2 text-muted">Asisten ini membaca cuaca, gempa, dan laporanmu, lalu menggerakkan kota sesuai jawabannya. Ketik atau pakai suara.</p>
+            <h2 className="text-[34px] leading-tight font-semibold">{L('Bicara dengan kotanya', 'Talk to the city')}</h2>
+            <p className="mt-2 text-muted">{L('Asisten ini membaca cuaca, gempa, dan laporanmu, lalu menggerakkan kota sesuai jawabannya. Ketik atau pakai suara.', 'The assistant reads the weather, earthquakes and your reports, then moves the city to match its answer. Type or use your voice.')}</p>
             <form className="mt-5 flex gap-2" onSubmit={(e) => { e.preventDefault(); if (question.trim()) { openAssistant(question.trim()); setQuestion('') } }}>
-              <input className="input" aria-label="Tanya asisten" value={question} onChange={(e) => setQuestion(e.target.value)} placeholder="Terbang ke Situ Gede" />
-              <button className="btn btn-primary">Tanya</button>
+              <input className="input" aria-label={L('Tanya asisten', 'Ask the assistant')} value={question} onChange={(e) => setQuestion(e.target.value)} placeholder={L('Terbang ke Situ Gede', 'Fly to Situ Gede')} />
+              <button className="btn btn-primary">{L('Tanya', 'Ask')}</button>
             </form>
           </div>
         </div>

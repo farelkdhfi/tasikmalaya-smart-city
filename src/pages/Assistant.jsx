@@ -4,6 +4,7 @@ import Chat from '../components/Chat'
 import Hologram from '../components/LazyHologram'
 import { useStage } from '../lib/useScene'
 import { useAssistant } from '../lib/useAssistant'
+import { L } from '../lib/lang'
 
 export default function Assistant() {
   const bot = useAssistant({ page: true })
@@ -12,7 +13,7 @@ export default function Assistant() {
   const asked = useRef(false)
   const query = params.get('q')
   const { send } = bot
-  useEffect(() => { document.title = 'Asisten | Tasikmalaya Smart City' }, [])
+  useEffect(() => { document.title = L('Asisten | Tasikmalaya Smart City', 'Assistant | Tasikmalaya Smart City') }, [])
   useEffect(() => {
     if (!query || asked.current) return
     asked.current = true
@@ -26,7 +27,7 @@ export default function Assistant() {
         <Hologram mood={bot.mood} onTap={() => {}} className="pointer-events-auto absolute inset-x-[12%] inset-y-0 h-full w-[76%]" />
       </div>
       <section className="glass pointer-events-auto flex min-h-0 flex-1 flex-col border-t border-line px-4 pt-4 pb-4 sm:px-6 lg:w-125 lg:flex-none lg:border-t-0 lg:border-l">
-        <h1 className="text-[28px] leading-tight font-semibold">Asisten kota</h1>
+        <h1 className="text-[28px] leading-tight font-semibold">{L('Asisten kota', 'City assistant')}</h1>
         <Chat bot={bot} className="mt-1 flex-1" />
       </section>
     </div>

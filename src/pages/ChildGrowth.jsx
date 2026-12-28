@@ -9,9 +9,10 @@ import { NONE } from '../lib/reports'
 import { useScene } from '../lib/useScene'
 import { uid, useStore } from '../lib/store'
 import { toast } from '../lib/toast'
+import { B, L, live } from '../lib/lang'
 
 const SCENE = { dome: { point: [-7.33645, 108.22145], r: 24, tone: 'ok' } }
-const KIND = { weight: { label: 'Berat', unit: 'kg', min: 1, max: 80 }, height: { label: 'Tinggi', unit: 'cm', min: 30, max: 180 } }
+const KIND = live({ weight: { label: B('Berat', 'Weight'), unit: 'kg', min: 1, max: 80 }, height: { label: B('Tinggi', 'Height'), unit: 'cm', min: 30, max: 180 } })
 
 function addMonths(birth, n) {
   const [y, m, d] = birth.split('-').map(Number)
@@ -51,45 +52,45 @@ export default function ChildGrowth() {
     const f = Object.fromEntries(new FormData(e.currentTarget))
     const base = { name: f.name.trim(), birth: f.birth, sex: f.sex }
     const newId = form.id ?? uid()
-    if (setChildren((l) => (form.id ? l.map((c) => (c.id === form.id ? { ...c, ...base } : c)) : [...l, { id: newId, records: [], vaccines: {}, ...base }]))) { setId(newId); close(); toast('Data anak disimpan') }
+    if (setChildren((l) => (form.id ? l.map((c) => (c.id === form.id ? { ...c, ...base } : c)) : [...l, { id: newId, records: [], vaccines: {}, ...base }]))) { setId(newId); close(); toast(L('Data anak disimpan', 'Child saved')) }
   }
   const addRecord = (e) => {
     e.preventDefault()
     const f = Object.fromEntries(new FormData(e.currentTarget))
-    if (!f.weight && !f.height) return toast('Isi berat atau tinggi.', 'danger')
-    if (patch((c) => ({ ...c, records: [...c.records.filter((r) => r.date !== f.date), { date: f.date, weight: Number(f.weight) || null, height: Number(f.height) || null }] }))) { e.currentTarget.reset(); toast('Ukuran disimpan') }
+    if (!f.weight && !f.height) return toast(L('Isi berat atau tinggi.', 'Enter a weight or height.'), 'danger')
+    if (patch((c) => ({ ...c, records: [...c.records.filter((r) => r.date !== f.date), { date: f.date, weight: Number(f.weight) || null, height: Number(f.height) || null }] }))) { e.currentTarget.reset(); toast(L('Ukuran disimpan', 'Measurement saved')) }
   }
 
   return (
-    <Page title="Tumbuh kembang anak" lead="Catat berat, tinggi, dan imunisasi, lalu bandingkan dengan standar WHO."
+    <Page title={L('Tumbuh kembang anak', 'Child growth')} lead={L('Catat berat, tinggi, dan imunisasi, lalu bandingkan dengan standar WHO.', 'Record weight, height and vaccines, then compare them with WHO standards.')}
       actions={child && <>
-        {children.length > 1 && <select className="input w-auto!" aria-label="Pilih anak" value={child.id} onChange={(e) => setId(e.target.value)}>{children.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</select>}
-        <button type="button" className="btn btn-secondary" onClick={() => setForm(child)}>Ubah data</button>
-        <button type="button" className="btn btn-secondary" onClick={() => setForm({})}><Plus size={17} />Tambah anak</button>
+        {children.length > 1 && <select className="input w-auto!" aria-label={L('Pilih anak', 'Choose a child')} value={child.id} onChange={(e) => setId(e.target.value)}>{children.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</select>}
+        <button type="button" className="btn btn-secondary" onClick={() => setForm(child)}>{L('Ubah data', 'Edit details')}</button>
+        <button type="button" className="btn btn-secondary" onClick={() => setForm({})}><Plus size={17} />{L('Tambah anak', 'Add child')}</button>
       </>}>
-      {!child ? <Empty action={<button type="button" className="btn btn-primary" onClick={() => setForm({})}>Tambah data anak</button>}>Isi nama, tanggal lahir, dan jenis kelamin anak. Grafik dan jadwal imunisasinya langsung disesuaikan.</Empty> : (
+      {!child ? <Empty action={<button type="button" className="btn btn-primary" onClick={() => setForm({})}>{L('Tambah data anak', 'Add a child')}</button>}>{L('Isi nama, tanggal lahir, dan jenis kelamin anak. Grafik dan jadwal imunisasinya langsung disesuaikan.', 'Enter the child\'s name, date of birth and sex. The chart and vaccine schedule adjust right away.')}</Empty> : (
         <>
-          <Section title={`${child.name}, ${ageText(child.birth)}`} action={<Segmented label="Jenis grafik" value={kind} onChange={setKind} options={[['weight', 'Berat'], ['height', 'Tinggi']]} />}>
+          <Section title={`${child.name}, ${ageText(child.birth)}`} action={<Segmented label={L('Jenis grafik', 'Chart type')} value={kind} onChange={setKind} options={[['weight', L('Berat', 'Weight')], ['height', L('Tinggi', 'Height')]]} />}>
             <div className="grid gap-8 lg:grid-cols-[1fr_18rem]">
               <div>
-                <Lines data={chart} x="m" unit={KIND[kind].unit} height={300} label={`Grafik ${KIND[kind].label.toLowerCase()} menurut umur dalam bulan`} xProps={{ unit: ' bln' }}
-                  lines={[{ key: 'child', name: child.name, color: '#c98500', dots: true }, { key: 'median', name: 'Median WHO', color: '#9b9994' }, { key: 'low', name: 'Batas bawah WHO (-2 SD)', color: '#9b9994', dash: '4 4' }]} />
+                <Lines data={chart} x="m" unit={KIND[kind].unit} height={300} label={L(`Grafik ${KIND[kind].label.toLowerCase()} menurut umur dalam bulan`, `Chart of ${KIND[kind].label.toLowerCase()} by age in months`)} xProps={{ unit: ' bln' }}
+                  lines={[{ key: 'child', name: child.name, color: '#c98500', dots: true }, { key: 'median', name: L('Median WHO', 'WHO median'), color: '#9b9994' }, { key: 'low', name: L('Batas bawah WHO (-2 SD)', 'WHO lower limit (-2 SD)'), color: '#9b9994', dash: '4 4' }]} />
                 {last && ref && <div className="mt-4">{last[kind] < ref.low
-                  ? <Notice tone="warn">{KIND[kind].label} terakhir {num(last[kind], 1)} {KIND[kind].unit}, di bawah garis -2 SD untuk umurnya. Ukur ulang dan bicarakan dengan bidan, posyandu, atau dokter anak.</Notice>
-                  : <Notice>{KIND[kind].label} terakhir {num(last[kind], 1)} {KIND[kind].unit}. Median WHO untuk umurnya {num(ref.median, 1)} {KIND[kind].unit}. Arah garis dari bulan ke bulan lebih penting daripada satu angka.</Notice>}</div>}
-                {monthsBetween(child.birth, today) > 60 && <p className="mt-3 text-[15px] text-muted">Garis pembanding WHO di sini hanya sampai umur 60 bulan.</p>}
+                  ? <Notice tone="warn">{KIND[kind].label}{L(' terakhir ', ' was last ')}{num(last[kind], 1)} {KIND[kind].unit}{L(', di bawah garis -2 SD untuk umurnya. Ukur ulang dan bicarakan dengan bidan, posyandu, atau dokter anak.', ', below the -2 SD line for this age. Measure again and talk to a midwife, health post or paediatrician.')}</Notice>
+                  : <Notice>{KIND[kind].label}{L(' terakhir ', ' was last ')}{num(last[kind], 1)} {KIND[kind].unit}{L('. Median WHO untuk umurnya ', '. The WHO median for this age is ')}{num(ref.median, 1)} {KIND[kind].unit}{L('. Arah garis dari bulan ke bulan lebih penting daripada satu angka.', '. The direction of the line from month to month matters more than one number.')}</Notice>}</div>}
+                {monthsBetween(child.birth, today) > 60 && <p className="mt-3 text-[15px] text-muted">{L('Garis pembanding WHO di sini hanya sampai umur 60 bulan.', 'The WHO comparison lines here only go up to 60 months.')}</p>}
               </div>
               <div>
                 <form onSubmit={addRecord} className="space-y-3">
-                  <Field label="Tanggal ukur"><input name="date" type="date" className="input" required defaultValue={today} min={child.birth} max={today} /></Field>
+                  <Field label={L('Tanggal ukur', 'Date measured')}><input name="date" type="date" className="input" required defaultValue={today} min={child.birth} max={today} /></Field>
                   <div className="grid grid-cols-2 gap-3">{Object.entries(KIND).map(([k, v]) => <Field key={k} label={`${v.label} (${v.unit})`}><input name={k} type="number" step="0.1" min={v.min} max={v.max} className="input" /></Field>)}</div>
-                  <button className="btn btn-primary w-full">Simpan ukuran</button>
+                  <button className="btn btn-primary w-full">{L('Simpan ukuran', 'Save measurement')}</button>
                 </form>
                 {records.length > 0 && <ul className="mt-5 max-h-56 divide-y divide-line overflow-y-auto border-y border-line text-[15px]">{[...records].reverse().map((r) => <li key={r.date} className="flex items-center justify-between gap-2"><span>{date(at(r.date))}<span className="block text-muted">{[r.weight && `${num(r.weight, 1)} kg`, r.height && `${num(r.height, 1)} cm`].filter(Boolean).join(', ')}</span></span><DeleteButton onDelete={() => patch((c) => ({ ...c, records: c.records.filter((x) => x.date !== r.date) }))} /></li>)}</ul>}
               </div>
             </div>
           </Section>
-          <Section title="Imunisasi" note="Jadwal imunisasi rutin Kementerian Kesehatan. Ikuti buku KIA dan arahan petugas kalau berbeda.">
+          <Section title={L('Imunisasi', 'Vaccines')} note={L('Jadwal imunisasi rutin Kementerian Kesehatan. Ikuti buku KIA dan arahan petugas kalau berbeda.', 'The Ministry of Health routine schedule. Follow your KIA book and health worker if they differ.')}>
             <ul className="divide-y divide-line border-y border-line">
               {VACCINES.map((v) => {
                 const due = addMonths(child.birth, v.month)
@@ -97,23 +98,23 @@ export default function ChildGrowth() {
                 const late = !done && addMonths(child.birth, v.month + 1) <= today
                 return (
                   <CheckRow key={v.id} checked={!!done} onChange={() => patch((c) => ({ ...c, vaccines: { ...c.vaccines, [v.id]: done ? undefined : today } }))}
-                    extra={done ? <span className="text-[15px] text-muted">Dicatat {date(at(done))}</span> : late ? <Badge tone="warn">Belum dicatat</Badge> : due <= today ? <Badge tone="brand">Waktunya sekarang</Badge> : <span className="text-[15px] text-muted">{date(at(due))}</span>}>
+                    extra={done ? <span className="text-[15px] text-muted">{L('Dicatat ', 'Recorded ')}{date(at(done))}</span> : late ? <Badge tone="warn">{L('Belum dicatat', 'Not recorded')}</Badge> : due <= today ? <Badge tone="brand">{L('Waktunya sekarang', 'Due now')}</Badge> : <span className="text-[15px] text-muted">{date(at(due))}</span>}>
                     <span className="font-medium">{v.name}</span><span className="block text-[15px] text-muted">{v.when}</span>
                   </CheckRow>
                 )
               })}
             </ul>
-            <p className="mt-3 text-[15px] text-muted">Di kelas 1, 2, 5, dan 6 SD ada imunisasi lanjutan lewat sekolah. Kalau ada yang terlewat, tanyakan imunisasi kejar ke puskesmas.</p>
+            <p className="mt-3 text-[15px] text-muted">{L('Di kelas 1, 2, 5, dan 6 SD ada imunisasi lanjutan lewat sekolah. Kalau ada yang terlewat, tanyakan imunisasi kejar ke puskesmas.', 'Follow-up vaccines are given at school in grades 1, 2, 5 and 6. If any were missed, ask the health centre about catch-up doses.')}</p>
           </Section>
-          <p className="text-[15px]"><Link to="/child-protection" className="link">Cetak kartu identitas {child.name}</Link></p>
+          <p className="text-[15px]"><Link to="/child-protection" className="link">{L('Cetak kartu identitas ', 'Print the ID card for ')}{child.name}</Link></p>
         </>
       )}
-      <Dialog open={form !== null} onClose={close} title={form?.id ? 'Ubah data anak' : 'Tambah data anak'}>
+      <Dialog open={form !== null} onClose={close} title={form?.id ? L('Ubah data anak', 'Edit child') : L('Tambah data anak', 'Add a child')}>
         <form onSubmit={saveChild} className="space-y-4">
-          <Field label="Nama"><input name="name" className="input" required pattern=".*\S.*" title="Tulis nama anak" maxLength={60} defaultValue={form?.name} /></Field>
-          <Field label="Tanggal lahir"><input name="birth" type="date" className="input" required max={today} min="2008-01-01" defaultValue={form?.birth} /></Field>
-          <Field label="Jenis kelamin" hint="Standar WHO berbeda untuk anak laki-laki dan perempuan."><select name="sex" className="input" defaultValue={form?.sex ?? 'P'}><option value="P">Perempuan</option><option value="L">Laki-laki</option></select></Field>
-          <div className="flex justify-between">{form?.id ? <DeleteButton onDelete={() => { setChildren((l) => l.filter((c) => c.id !== form.id)); close(); toast('Data anak dihapus') }} /> : <span />}<button className="btn btn-primary">Simpan</button></div>
+          <Field label={L('Nama', 'Name')}><input name="name" className="input" required pattern=".*\S.*" title={L('Tulis nama anak', 'Enter the child\'s name')} maxLength={60} defaultValue={form?.name} /></Field>
+          <Field label={L('Tanggal lahir', 'Date of birth')}><input name="birth" type="date" className="input" required max={today} min="2008-01-01" defaultValue={form?.birth} /></Field>
+          <Field label={L('Jenis kelamin', 'Sex')} hint={L('Standar WHO berbeda untuk anak laki-laki dan perempuan.', 'WHO standards differ for boys and girls.')}><select name="sex" className="input" defaultValue={form?.sex ?? 'P'}><option value="P">{L('Perempuan', 'Female')}</option><option value="L">{L('Laki-laki', 'Male')}</option></select></Field>
+          <div className="flex justify-between">{form?.id ? <DeleteButton onDelete={() => { setChildren((l) => l.filter((c) => c.id !== form.id)); close(); toast(L('Data anak dihapus', 'Child deleted')) }} /> : <span />}<button className="btn btn-primary">{L('Simpan', 'Save')}</button></div>
         </form>
       </Dialog>
     </Page>

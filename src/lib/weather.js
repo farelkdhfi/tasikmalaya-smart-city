@@ -2,6 +2,7 @@ import { useCallback } from 'react'
 import { DISTRICTS } from '../data/places'
 import { getJson, load, useRemote } from './remote'
 import { read, useStore } from './store'
+import { B, L, live } from './lang'
 
 const TTL = 15 * 60e3
 const point = (district) => (DISTRICTS.find((d) => d.name === district) ?? DISTRICTS[0]).point
@@ -46,21 +47,22 @@ export const loadAir = (d = currentDistrict()) => load(`air:${d}`, () => fetchAi
 export const useWeather = (d) => useRemote(`weather:${d}`, useCallback(() => fetchWeather(d), [d]), TTL)
 export const useAir = (d) => useRemote(`air:${d}`, useCallback(() => fetchAir(d), [d]), TTL)
 
-const CODES = [
-  [[0], 'Cerah'], [[1], 'Cerah berawan'], [[2], 'Berawan sebagian'], [[3], 'Berawan'], [[45, 48], 'Berkabut'],
-  [[51, 53, 55, 56, 57], 'Gerimis'], [[61, 80], 'Hujan ringan'], [[63, 81], 'Hujan sedang'], [[65, 82], 'Hujan lebat'],
-  [[95, 96, 99], 'Hujan petir'],
-]
-export const sky = (code) => CODES.find(([list]) => list.includes(code))?.[1] ?? 'Berawan'
+const CODES = live([
+  [[0], B('Cerah', 'Clear')], [[1], B('Cerah berawan', 'Mostly clear')], [[2], B('Berawan sebagian', 'Partly cloudy')], [[3], B('Berawan', 'Cloudy')], [[45, 48], B('Berkabut', 'Foggy')],
+  [[51, 53, 55, 56, 57], B('Gerimis', 'Drizzle')], [[61, 80], B('Hujan ringan', 'Light rain')], [[63, 81], B('Hujan sedang', 'Moderate rain')], [[65, 82], B('Hujan lebat', 'Heavy rain')],
+  [[95, 96, 99], B('Hujan petir', 'Thunderstorm')],
+])
+export const sky = (code) => CODES.find(([list]) => list.includes(code))?.[1] ?? L('Berawan', 'Cloudy')
 
 export function aqiLevel(aqi) {
-  if (aqi <= 50) return { label: 'Baik', tone: 'ok', advice: 'Aman untuk beraktivitas di luar.' }
-  if (aqi <= 100) return { label: 'Sedang', tone: 'warn', advice: 'Aman untuk kebanyakan orang. Yang sangat sensitif sebaiknya mengurangi aktivitas berat di luar.' }
-  if (aqi <= 150) return { label: 'Tidak sehat bagi kelompok sensitif', tone: 'warn', advice: 'Anak, lansia, dan penderita asma sebaiknya mengurangi aktivitas di luar.' }
-  if (aqi <= 200) return { label: 'Tidak sehat', tone: 'danger', advice: 'Kurangi aktivitas di luar dan pakai masker.' }
-  return { label: 'Sangat tidak sehat', tone: 'danger', advice: 'Hindari aktivitas di luar rumah.' }
+  if (aqi <= 50) return { label: L('Baik', 'Good'), tone: 'ok', advice: L('Aman untuk beraktivitas di luar.', 'Fine for outdoor activities.') }
+  if (aqi <= 100) return { label: L('Sedang', 'Moderate'), tone: 'warn', advice: L('Aman untuk kebanyakan orang. Yang sangat sensitif sebaiknya mengurangi aktivitas berat di luar.', 'Fine for most people. Very sensitive people should cut down on heavy outdoor activity.') }
+  if (aqi <= 150) return { label: L('Tidak sehat bagi kelompok sensitif', 'Unhealthy for sensitive groups'), tone: 'warn', advice: L('Anak, lansia, dan penderita asma sebaiknya mengurangi aktivitas di luar.', 'Children, older people and people with asthma should cut down on outdoor activity.') }
+  if (aqi <= 200) return { label: L('Tidak sehat', 'Unhealthy'), tone: 'danger', advice: L('Kurangi aktivitas di luar dan pakai masker.', 'Cut down on outdoor activity and wear a mask.') }
+  return { label: L('Sangat tidak sehat', 'Very unhealthy'), tone: 'danger', advice: L('Hindari aktivitas di luar rumah.', 'Avoid outdoor activity.') }
 }
 
-export const compass = (deg) => ['utara', 'timur laut', 'timur', 'tenggara', 'selatan', 'barat daya', 'barat', 'barat laut'][Math.round(deg / 45) % 8]
+const WINDS = live([B('utara', 'north'), B('timur laut', 'north-east'), B('timur', 'east'), B('tenggara', 'south-east'), B('selatan', 'south'), B('barat daya', 'south-west'), B('barat', 'west'), B('barat laut', 'north-west')])
+export const compass = (deg) => WINDS[Math.round(deg / 45) % 8]
 
 export const nextHours = (hours, n, from = Date.now()) => hours.filter((h) => h.t > from - 36e5).slice(0, n)

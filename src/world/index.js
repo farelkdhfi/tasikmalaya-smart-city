@@ -15,7 +15,7 @@ const ease = (t) => (t < 0.5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2)
 
 export class World {
   constructor(canvas, labels, { still = false, mobile = false, onProgress = () => {} } = {}) {
-    this.canvas = canvas; this.labelBox = labels; this.still = still; this.mobile = mobile; this.onProgress = onProgress
+    this.canvas = canvas; canvas.world = this; this.labelBox = labels; this.still = still; this.mobile = mobile; this.onProgress = onProgress
     this.renderer = new WebGLRenderer({ canvas, antialias: !mobile, powerPreference: 'high-performance' })
     this.dpr = Math.min(window.devicePixelRatio || 1, mobile ? 1.35 : 1.6)
     this.scene = new Scene()
@@ -524,7 +524,8 @@ export class World {
 
   // Turunkan ketajaman kalau perangkat kewalahan.
   adapt(ms) {
-    if (ms > 250 || this.uniforms.uGrow.value < 1) return
+    // Jendela yang tidak aktif diperlambat browser, jadi bukan tanda perangkat kewalahan.
+    if (ms > 250 || this.uniforms.uGrow.value < 1 || !document.hasFocus()) { this.slow = 0; return }
     this.frameMs += (ms - this.frameMs) * 0.05
     this.slow = this.frameMs > 30 ? this.slow + 1 : 0
     if (this.slow > 50) {

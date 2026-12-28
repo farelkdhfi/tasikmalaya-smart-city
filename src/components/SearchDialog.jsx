@@ -2,13 +2,14 @@ import { Search } from 'lucide-react'
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { searchServices } from '../data/services'
+import { L } from '../lib/lang'
 
 export default function SearchBody({ onClose }) {
   const [q, setQ] = useState('')
   const [index, setIndex] = useState(0)
   const go = useNavigate()
   const results = searchServices(q)
-  const ask = q.trim() ? [{ to: `/virtual-assistant?q=${encodeURIComponent(q.trim())}`, label: `Tanya asisten: "${q.trim()}"`, desc: 'Jawaban dari asisten kota' }] : []
+  const ask = q.trim() ? [{ to: `/virtual-assistant?q=${encodeURIComponent(q.trim())}`, label: L(`Tanya asisten: "${q.trim()}"`, `Ask the assistant: "${q.trim()}"`), desc: L('Jawaban dari asisten kota', 'An answer from the city assistant') }] : []
   const rows = [...results, ...ask]
   const active = Math.min(index, rows.length - 1)
 
@@ -23,8 +24,8 @@ export default function SearchBody({ onClose }) {
     <div>
       <div className="relative">
         <Search size={18} className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-muted" />
-        <input autoFocus className="input pl-10" value={q} onKeyDown={onKeyDown} aria-label="Cari layanan"
-          onChange={(e) => { setQ(e.target.value); setIndex(0) }} placeholder="Misalnya imunisasi, lampu mati, gempa" />
+        <input autoFocus className="input pl-10" value={q} onKeyDown={onKeyDown} aria-label={L('Cari layanan', 'Search services')}
+          onChange={(e) => { setQ(e.target.value); setIndex(0) }} placeholder={L('Misalnya imunisasi, lampu mati, gempa', 'For example vaccines, street light, earthquake')} />
       </div>
       <ul className="-mx-2 mt-3 max-h-[55dvh] overflow-y-auto">
         {rows.map((r, i) => (

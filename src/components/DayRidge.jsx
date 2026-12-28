@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { time } from '../lib/format'
 import { sky } from '../lib/weather'
+import { L } from '../lib/lang'
 
 // Garis suhu 24 jam. Menggesernya ikut mengubah langit dan cuaca kota 3D.
 export default function DayRidge({ hours, onSelect }) {
@@ -27,10 +28,10 @@ export default function DayRidge({ hours, onSelect }) {
     <div>
       <div className="flex flex-wrap items-baseline justify-between gap-x-6">
         <p className="text-[17px]" aria-live="polite">
-          <span className="font-display font-semibold text-gold">{at ? `Pukul ${time(h.t)}` : 'Sekarang'}</span>
-          <span>: {Math.round(h.temp)}°, {sky(h.code).toLowerCase()}, peluang hujan {h.chance}%</span>
+          <span className="font-display font-semibold text-gold">{at ? L(`Pukul ${time(h.t)}`, `At ${time(h.t)}`) : L('Sekarang', 'Now')}</span>
+          <span>: {Math.round(h.temp)}°, {sky(h.code).toLowerCase()}{L(', peluang hujan ', ', chance of rain ')}{h.chance}%</span>
         </p>
-        {at > 0 ? <button type="button" className="link pointer-events-auto text-[15px]" onClick={() => pick(0)}>Kembali ke sekarang</button> : <p className="hidden text-[15px] text-muted sm:block">Geser garis ini untuk melihat kota beberapa jam lagi.</p>}
+        {at > 0 ? <button type="button" className="link pointer-events-auto text-[15px]" onClick={() => pick(0)}>{L('Kembali ke sekarang', 'Back to now')}</button> : <p className="hidden text-[15px] text-muted sm:block">{L('Geser garis ini untuk melihat kota beberapa jam lagi.', 'Drag this line to see the city hours from now.')}</p>}
       </div>
       <div className="pointer-events-auto relative mt-2 h-20 focus-within:outline-2 focus-within:outline-offset-4 focus-within:outline-gold">
         <svg viewBox="0 0 1000 90" preserveAspectRatio="none" className="size-full" aria-hidden="true">
@@ -40,7 +41,7 @@ export default function DayRidge({ hours, onSelect }) {
         <span aria-hidden="true" className="absolute inset-y-0 w-px bg-gold/70" style={{ left }} />
         <span aria-hidden="true" className="absolute size-4 -translate-1/2 rounded-full border-2 border-night bg-gold" style={{ left, top: `${(y(h.temp) / 90) * 100}%` }} />
         <input type="range" min={0} max={hours.length - 1} value={at} onChange={(e) => pick(Number(e.target.value))}
-          aria-label="Pilih jam" aria-valuetext={`Pukul ${time(h.t)}, ${Math.round(h.temp)} derajat`} className="absolute inset-0 size-full cursor-ew-resize opacity-0" />
+          aria-label={L('Pilih jam', 'Choose an hour')} aria-valuetext={L(`Pukul ${time(h.t)}, ${Math.round(h.temp)} derajat`, `${time(h.t)}, ${Math.round(h.temp)} degrees`)} className="absolute inset-0 size-full cursor-ew-resize opacity-0" />
       </div>
       <div className="mt-1.5 flex justify-between text-sm text-muted" aria-hidden="true">
         {[0, 6, 12, 18, hours.length - 1].map((k) => <span key={k}>{time(hours[k].t)}</span>)}
