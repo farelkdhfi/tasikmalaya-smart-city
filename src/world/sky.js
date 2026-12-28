@@ -1,11 +1,11 @@
 import { Color } from 'three'
 
 const c = (h) => new Color(h)
-// Warna langit dan cahaya: malam, fajar/senja, siang.
+// Kota selalu berlatar hitam. Yang berubah hanya cahaya: malam lampu menyala, siang disinari matahari.
 const KEYS = {
-  night: { zenith: c('#061a33'), fog: c('#1d5078'), sun: c('#4a78ad'), amb: c('#7ba3cf'), wall: c('#2b567f'), roof: c('#2c5880'), ground: c('#112c47'), road: c('#3f6c96'), peak: c('#123355') },
-  dusk: { zenith: c('#123258'), fog: c('#cf7f5e'), sun: c('#ffb26b'), amb: c('#5d6f92'), wall: c('#47607f'), roof: c('#6b7f9b'), ground: c('#263c55'), road: c('#51657c'), peak: c('#5a6d88') },
-  day: { zenith: c('#1b66a8'), fog: c('#8fc4e4'), sun: c('#fff0d2'), amb: c('#8fb2d2'), wall: c('#5c87ad'), roof: c('#9a5a48'), ground: c('#3f6a62'), road: c('#5d7c94'), peak: c('#4f8a6c') },
+  night: { zenith: c('#000000'), fog: c('#000000'), sun: c('#3a3631'), amb: c('#4f4b46'), wall: c('#1f1e1d'), roof: c('#1a1918'), ground: c('#000000'), road: c('#171512'), peak: c('#1d1b19') },
+  dusk: { zenith: c('#000000'), fog: c('#1c0d05'), sun: c('#ff9a4a'), amb: c('#4a433d'), wall: c('#3f3a36'), roof: c('#403933'), ground: c('#030201'), road: c('#2b2622'), peak: c('#33251c') },
+  day: { zenith: c('#000000'), fog: c('#121211'), sun: c('#fff1d8'), amb: c('#5f5c58'), wall: c('#5b5855'), roof: c('#55514d'), ground: c('#060606'), road: c('#3f3c39'), peak: c('#3a3835') },
 }
 
 // elevation: -1 tengah malam, 0 terbit/terbenam, 1 tengah hari.
@@ -15,10 +15,7 @@ export function palette(elevation, cloud, out) {
   for (const k of Object.keys(KEYS.day)) {
     out[k].copy(KEYS.dusk[k]).lerp(KEYS.day[k], day).lerp(KEYS.night[k], night)
   }
-  const grey = cloud * 0.55 * (1 - night)
-  const l = out.fog.getHSL({}).l
-  out.fog.lerp(new Color().setHSL(0.58, 0.18, l * 0.8), grey)
-  out.zenith.lerp(out.fog, grey * 0.8)
-  out.sun.multiplyScalar(1 - cloud * 0.65)
-  return night
+  out.sun.multiplyScalar(1 - cloud * 0.5)
+  // Lampu kota tetap menyala redup di siang hari.
+  return Math.max(night, 0.6)
 }

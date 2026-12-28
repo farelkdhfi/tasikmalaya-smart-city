@@ -73,7 +73,7 @@ export default function ChildGrowth() {
             <div className="grid gap-8 lg:grid-cols-[1fr_18rem]">
               <div>
                 <Lines data={chart} x="m" unit={KIND[kind].unit} height={300} label={`Grafik ${KIND[kind].label.toLowerCase()} menurut umur dalam bulan`} xProps={{ unit: ' bln' }}
-                  lines={[{ key: 'child', name: child.name, color: '#3987e5', dots: true }, { key: 'median', name: 'Median WHO', color: '#8fa9c2' }, { key: 'low', name: 'Batas bawah WHO (-2 SD)', color: '#8fa9c2', dash: '4 4' }]} />
+                  lines={[{ key: 'child', name: child.name, color: '#c98500', dots: true }, { key: 'median', name: 'Median WHO', color: '#9b9994' }, { key: 'low', name: 'Batas bawah WHO (-2 SD)', color: '#9b9994', dash: '4 4' }]} />
                 {last && ref && <div className="mt-4">{last[kind] < ref.low
                   ? <Notice tone="warn">{KIND[kind].label} terakhir {num(last[kind], 1)} {KIND[kind].unit}, di bawah garis -2 SD untuk umurnya. Ukur ulang dan bicarakan dengan bidan, posyandu, atau dokter anak.</Notice>
                   : <Notice>{KIND[kind].label} terakhir {num(last[kind], 1)} {KIND[kind].unit}. Median WHO untuk umurnya {num(ref.median, 1)} {KIND[kind].unit}. Arah garis dari bulan ke bulan lebih penting daripada satu angka.</Notice>}</div>}

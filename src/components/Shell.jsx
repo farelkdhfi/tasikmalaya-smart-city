@@ -19,14 +19,14 @@ function Menu({ group, open, onToggle, onClose, active }) {
   return (
     <div className="relative">
       <button type="button" aria-expanded={open} onClick={onToggle}
-        className={`flex min-h-10 items-center gap-1 rounded-lg px-3 font-display font-semibold transition-colors hover:bg-raised ${active ? 'text-gold' : ''}`}>
+        className={`flex min-h-10 items-center gap-1 rounded-full px-4 font-display font-semibold transition-colors hover:bg-raised ${active ? 'text-gold' : ''}`}>
         {group.title}<ChevronDown size={16} className={`transition-transform ${open ? 'rotate-180' : ''}`} />
       </button>
       {open && (
-        <ul className="crest absolute top-full left-0 mt-2 w-96 border border-line bg-panel p-3">
+        <ul className="rounded-3xl absolute top-full left-0 mt-2 w-96 border border-line bg-panel p-3">
           {group.items.map((s) => (
             <li key={s.to}>
-              <Link to={s.to} onClick={onClose} className="block rounded-lg px-3 py-2.5 hover:bg-raised">
+              <Link to={s.to} onClick={onClose} className="block rounded-2xl px-4 py-2.5 hover:bg-raised">
                 <span className="block font-medium">{s.label}</span>
                 <span className="block text-[15px] text-muted">{s.desc}</span>
               </Link>
@@ -100,8 +100,8 @@ export default function Shell() {
             <div className="ml-auto flex items-center gap-1">
               <button type="button" className="btn-icon" onClick={() => setSearch(true)} aria-label="Cari layanan" title="Cari (tekan /)"><Search size={20} /></button>
               <div className="hidden items-center gap-1 lg:flex">
-                <NavLink to="/laporan" className={({ isActive }) => `flex min-h-10 items-center rounded-lg px-3 font-display font-semibold hover:bg-raised ${isActive ? 'text-gold' : ''}`}>Laporan</NavLink>
-                <NavLink to="/virtual-assistant" className={({ isActive }) => `flex min-h-10 items-center rounded-lg px-3 font-display font-semibold hover:bg-raised ${isActive ? 'text-gold' : ''}`}>Asisten</NavLink>
+                <NavLink to="/laporan" className={({ isActive }) => `flex min-h-10 items-center rounded-full px-4 font-display font-semibold hover:bg-raised ${isActive ? 'text-gold' : ''}`}>Laporan</NavLink>
+                <NavLink to="/virtual-assistant" className={({ isActive }) => `flex min-h-10 items-center rounded-full px-4 font-display font-semibold hover:bg-raised ${isActive ? 'text-gold' : ''}`}>Asisten</NavLink>
                 <Link to="/Emergency" className="btn btn-danger ml-2"><Phone size={16} />Darurat</Link>
               </div>
             </div>
@@ -141,7 +141,7 @@ export default function Shell() {
       {/* Di halaman Darurat tombol ini disembunyikan supaya tidak menutupi tombol telepon. */}
       {!onAssistant && !asking && !same('/Emergency', pathname) && (
         <button type="button" onClick={() => openAssistant()} aria-label="Tanya kota" title="Tanya kota"
-          className={`btn btn-primary fixed z-30 hidden! size-12 min-h-12! px-0! lg:right-5 lg:bottom-6 lg:inline-flex! ${pathname === '/' ? 'lg:w-auto lg:px-5!' : ''}`}>
+          className={`btn btn-primary fixed z-30 hidden! size-12 min-h-12! px-0! right-5 bottom-6 ${pathname === '/' ? 'lg:inline-flex! lg:w-auto lg:px-6!' : 'xl:inline-flex!'}`}>
           <UmbrellaIcon size={23} />{pathname === '/' && <span className="hidden lg:inline">Tanya kota</span>}
         </button>
       )}

@@ -1,13 +1,13 @@
 import { Area, AreaChart, Bar, BarChart, CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 
-const tick = { fontSize: 13, fill: '#9db7d0' }
+const tick = { fontSize: 13, fill: '#a8a6a1' }
 const axis = { axisLine: false, tickLine: false, tick }
-const BRAND = '#3987e5'
+const BRAND = '#c98500'
 
 function Tip({ active, payload, label, names, unit, format }) {
   if (!active || !payload?.length) return null
   return (
-    <div className="rounded-lg border border-line bg-raised px-3 py-2 text-sm">
+    <div className="rounded-xl border border-line bg-raised px-3 py-2 text-sm">
       <p className="text-muted">{label}</p>
       {payload.filter((p) => p.value !== null && p.value !== undefined).map((p) => (
         <p key={p.dataKey} className="font-medium">{names?.[p.dataKey] ? `${names[p.dataKey]}: ` : ''}{format ? format(p.value) : p.value.toLocaleString('id-ID')} {unit}</p>
@@ -21,10 +21,10 @@ export function TrendArea({ data, x = 'label', y = 'value', unit, height = 220, 
     <div role="img" aria-label={label}>
       <ResponsiveContainer width="100%" height={height}>
         <AreaChart data={data} margin={{ top: 8, right: 8, bottom: 0, left: 0 }}>
-          <CartesianGrid vertical={false} stroke="#1e3a56" />
+          <CartesianGrid vertical={false} stroke="#242425" />
           <XAxis dataKey={x} {...axis} minTickGap={36} />
           <YAxis {...axis} width={42} domain={domain} tickCount={4} />
-          <Tooltip content={<Tip unit={unit} />} cursor={{ stroke: '#5d7f9f' }} />
+          <Tooltip content={<Tip unit={unit} />} cursor={{ stroke: '#6a6a6d' }} />
           <Area dataKey={y} stroke={BRAND} strokeWidth={2} fill={BRAND} fillOpacity={0.18} type="monotone" isAnimationActive={false} activeDot={{ r: 4 }} />
         </AreaChart>
       </ResponsiveContainer>
@@ -37,10 +37,10 @@ export function Bars({ data, x = 'label', y = 'value', unit, height = 220, domai
     <div role="img" aria-label={label}>
       <ResponsiveContainer width="100%" height={height}>
         <BarChart data={data} margin={{ top: 8, right: 8, bottom: 0, left: 0 }}>
-          <CartesianGrid vertical={false} stroke="#1e3a56" />
+          <CartesianGrid vertical={false} stroke="#242425" />
           <XAxis dataKey={x} {...axis} minTickGap={24} />
           <YAxis {...axis} width={42} domain={domain} tickCount={4} />
-          <Tooltip content={<Tip unit={unit} />} cursor={{ fill: '#12304d' }} />
+          <Tooltip content={<Tip unit={unit} />} cursor={{ fill: '#1c1c1e' }} />
           <Bar dataKey={y} fill={BRAND} radius={[4, 4, 0, 0]} maxBarSize={28} isAnimationActive={false} />
         </BarChart>
       </ResponsiveContainer>
@@ -62,13 +62,13 @@ export function Lines({ data, lines, x = 'label', unit, height = 260, domain = [
       <div role="img" aria-label={label}>
         <ResponsiveContainer width="100%" height={height}>
           <LineChart data={data} margin={{ top: 8, right: 12, bottom: 0, left: 0 }}>
-            <CartesianGrid vertical={false} stroke="#1e3a56" />
+            <CartesianGrid vertical={false} stroke="#242425" />
             <XAxis dataKey={x} {...axis} minTickGap={28} {...xProps} />
             <YAxis {...axis} width={42} domain={domain} tickCount={5} />
             <Tooltip content={<Tip unit={unit} names={Object.fromEntries(lines.map((l) => [l.key, l.name]))} />} />
             {lines.map((l) => (
               <Line key={l.key} dataKey={l.key} stroke={l.color} strokeWidth={2} strokeDasharray={l.dash} type="linear" connectNulls isAnimationActive={false}
-                dot={l.dots ? { r: 4, fill: l.color, stroke: '#0a1b2e', strokeWidth: 2 } : false} activeDot={{ r: 5 }} />
+                dot={l.dots ? { r: 4, fill: l.color, stroke: '#000000', strokeWidth: 2 } : false} activeDot={{ r: 5 }} />
             ))}
           </LineChart>
         </ResponsiveContainer>

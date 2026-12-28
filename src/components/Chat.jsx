@@ -45,7 +45,7 @@ export default function Chat({ bot, className = '' }) {
         )}
         <ol className="space-y-5" aria-live="polite">
           {chat.map((m) => (m.role === 'user'
-            ? <li key={m.id} className="ml-auto w-fit max-w-[85%] rounded-xl rounded-br-sm bg-azure-deep px-4 py-2.5 whitespace-pre-wrap">{m.text}</li>
+            ? <li key={m.id} className="ml-auto w-fit max-w-[85%] rounded-3xl bg-azure-deep px-4 py-2.5 whitespace-pre-wrap">{m.text}</li>
             : (
               <li key={m.id} className="border-l-2 border-gold pl-4">
                 <div className="space-y-3 leading-relaxed [&_li]:my-1 [&_ol]:list-decimal [&_ol]:pl-5 [&_strong]:font-semibold [&_table]:block [&_table]:overflow-x-auto [&_ul]:list-disc [&_ul]:pl-5"><Reveal text={m.text} live={m.id === fresh} onStep={stick} /></div>
@@ -59,8 +59,8 @@ export default function Chat({ bot, className = '' }) {
       {mood === 'listening' && <p className="py-2 text-[17px] text-brand">{heard || 'Silakan bicara…'}</p>}
       <form className="flex gap-2 pt-3" onSubmit={(e) => { e.preventDefault(); if (busy) return; send(input); setInput('') }}>
         <input className="input" aria-label="Pertanyaan" placeholder="Tulis pertanyaan" maxLength={500} value={input} onChange={(e) => setInput(e.target.value)} />
-        {canListen && <button type="button" className={`btn shrink-0 px-3 ${mood === 'listening' ? 'btn-danger' : 'btn-secondary'}`} onClick={listen} disabled={busy} aria-label={mood === 'listening' ? 'Berhenti mendengarkan' : 'Bicara'}>{mood === 'listening' ? <Square size={18} /> : <Mic size={19} />}</button>}
-        <button className="btn btn-primary shrink-0 px-3" disabled={busy || !input.trim()} aria-label="Kirim"><ArrowUp size={20} /></button>
+        {canListen && <button type="button" className={`btn size-11 shrink-0 px-0! ${mood === 'listening' ? 'btn-danger' : 'btn-secondary'}`} onClick={listen} disabled={busy} aria-label={mood === 'listening' ? 'Berhenti mendengarkan' : 'Bicara'}>{mood === 'listening' ? <Square size={18} /> : <Mic size={19} />}</button>}
+        <button className="btn btn-primary size-11 shrink-0 px-0!" disabled={busy || !input.trim()} aria-label="Kirim"><ArrowUp size={20} /></button>
       </form>
     </div>
   )

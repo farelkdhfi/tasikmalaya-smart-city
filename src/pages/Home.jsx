@@ -41,7 +41,7 @@ function Group({ group, right }) {
   return (
     <section data-view={view} className="relative flex min-h-[115svh] items-center">
       <div className="mx-auto w-full max-w-6xl px-4 sm:px-6">
-        <div data-reserve className={`crest glass pointer-events-auto w-full max-w-md border border-line p-6 sm:p-8 ${right ? 'lg:ml-auto' : ''}`} onMouseLeave={() => setView(view)}>
+        <div data-reserve className={`rounded-3xl glass pointer-events-auto w-full max-w-md border border-line p-6 sm:p-8 ${right ? 'lg:ml-auto' : ''}`} onMouseLeave={() => setView(view)}>
           <h2 className="text-[34px] leading-tight font-semibold">{group.title}</h2>
           <p className="mt-2 text-muted">{INTRO[group.id]}</p>
           <ul className="mt-5 divide-y divide-line border-t border-line">
@@ -114,7 +114,7 @@ export default function Home() {
   return (
     <div ref={stage}>
       <section data-view="/" className="relative flex min-h-[calc(100svh-7.5rem)] flex-col justify-between lg:min-h-[calc(100svh-4rem)]">
-        <div className="absolute inset-0 bg-[linear-gradient(100deg,rgb(7_21_39/0.82)_0%,rgb(7_21_39/0.45)_38%,transparent_62%)]" />
+        <div className="absolute inset-0 bg-[linear-gradient(100deg,rgb(0_0_0/0.82)_0%,rgb(0_0_0/0.45)_38%,transparent_62%)]" />
         <div className="scrim absolute inset-x-0 bottom-0 h-72" />
         <StageTools />
         <div className="relative mx-auto w-full max-w-6xl px-4 pt-8 sm:px-6 md:pt-12">
@@ -127,7 +127,7 @@ export default function Home() {
                 </select>
               </label>
             </div>
-            <h1 className="mt-5 text-[38px] leading-[1.06] font-semibold sm:text-[52px] md:text-[64px]">
+            <h1 className="mt-5 text-[38px] leading-[1.06] font-medium sm:text-[52px] md:text-[64px]">
               {w ? <>{district} {Math.round(w.temp)}°, {sky(w.code).toLowerCase()}. {hours.length > 0 && rainLine(hours)}</> : 'Tasikmalaya hari ini.'}
             </h1>
             <div className="pointer-events-auto mt-6 flex flex-wrap gap-2">
@@ -169,7 +169,7 @@ export default function Home() {
       <section data-view="home:asisten" className="relative flex min-h-[110svh] items-center">
         <div className="mx-auto grid w-full max-w-6xl items-center gap-6 px-4 sm:px-6 lg:grid-cols-2">
           <Hologram mood="idle" onTap={() => openAssistant()} className="pointer-events-auto h-80 w-full lg:h-140" />
-          <div data-reserve className="crest glass pointer-events-auto border border-line p-6 sm:p-8">
+          <div data-reserve className="rounded-3xl glass pointer-events-auto border border-line p-6 sm:p-8">
             <h2 className="text-[34px] leading-tight font-semibold">Bicara dengan kotanya</h2>
             <p className="mt-2 text-muted">Asisten ini membaca cuaca, gempa, dan laporanmu, lalu menggerakkan kota sesuai jawabannya. Ketik atau pakai suara.</p>
             <form className="mt-5 flex gap-2" onSubmit={(e) => { e.preventDefault(); if (question.trim()) { openAssistant(question.trim()); setQuestion('') } }}>

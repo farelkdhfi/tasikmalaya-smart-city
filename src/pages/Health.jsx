@@ -98,7 +98,7 @@ export default function Health() {
             <p className="text-sm text-muted">Menurut American Heart Association, tensi di atas 180/120 disertai nyeri dada, sesak, atau gangguan saraf adalah keadaan darurat. Telepon 119 atau 112.</p>
           </form>
           <div>
-            {chart.length > 1 && <Lines data={chart} unit="mmHg" height={220} label="Grafik tekanan darah" lines={[{ key: 'sys', name: 'Angka atas', color: '#3987e5', dots: true }, { key: 'dia', name: 'Angka bawah', color: '#c98500', dots: true }]} />}
+            {chart.length > 1 && <Lines data={chart} unit="mmHg" height={220} label="Grafik tekanan darah" lines={[{ key: 'sys', name: 'Angka atas', color: '#c98500', dots: true }, { key: 'dia', name: 'Angka bawah', color: '#3987e5', dots: true }]} />}
             {vitals.length ? (
               <ul className="mt-4 max-h-56 divide-y divide-line overflow-y-auto border-y border-line text-[15px]">
                 {vitals.map((v) => <li key={v.id} className="flex items-center justify-between gap-3"><span><strong className="font-semibold">{v.sys}/{v.dia}</strong>{v.pulse && `, nadi ${v.pulse}`}</span><span className="ml-auto text-muted">{dateShort(v.at)}, {time(v.at)}</span><DeleteButton onDelete={() => setVitals((l) => l.filter((x) => x.id !== v.id))} /></li>)}

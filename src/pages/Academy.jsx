@@ -53,7 +53,7 @@ function Quiz({ course, onDone }) {
         <div className="mt-4 space-y-2">
           {item.options.map((o, i) => {
             const mark = chosen === undefined ? 'border-line hover:border-brand' : i === item.answer ? 'border-ok bg-ok-soft' : i === chosen ? 'border-danger bg-danger-soft' : 'border-line text-muted'
-            return <button key={o} type="button" disabled={chosen !== undefined} onClick={() => setAnswers([...answers, i])} className={`block min-h-12 w-full rounded-lg border px-4 py-3 text-left ${mark}`}>{o}{chosen !== undefined && i === item.answer && <span className="sr-only"> (benar)</span>}</button>
+            return <button key={o} type="button" disabled={chosen !== undefined} onClick={() => setAnswers([...answers, i])} className={`block min-h-12 w-full rounded-2xl border px-5 py-3 text-left ${mark}`}>{o}{chosen !== undefined && i === item.answer && <span className="sr-only"> (benar)</span>}</button>
           })}
         </div>
       </fieldset>

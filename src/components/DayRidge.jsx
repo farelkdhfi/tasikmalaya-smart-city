@@ -34,8 +34,8 @@ export default function DayRidge({ hours, onSelect }) {
       </div>
       <div className="pointer-events-auto relative mt-2 h-20 focus-within:outline-2 focus-within:outline-offset-4 focus-within:outline-gold">
         <svg viewBox="0 0 1000 90" preserveAspectRatio="none" className="size-full" aria-hidden="true">
-          <path d={`${path} L1000,90 L0,90 Z`} fill="#57b8ff" fillOpacity="0.16" />
-          <path d={path} fill="none" stroke="#8bcfff" strokeWidth="2" vectorEffect="non-scaling-stroke" />
+          <path d={`${path} L1000,90 L0,90 Z`} fill="#f5c451" fillOpacity="0.1" />
+          <path d={path} fill="none" stroke="#f8dc97" strokeWidth="2" vectorEffect="non-scaling-stroke" />
         </svg>
         <span aria-hidden="true" className="absolute inset-y-0 w-px bg-gold/70" style={{ left }} />
         <span aria-hidden="true" className="absolute size-4 -translate-1/2 rounded-full border-2 border-night bg-gold" style={{ left, top: `${(y(h.temp) / 90) * 100}%` }} />

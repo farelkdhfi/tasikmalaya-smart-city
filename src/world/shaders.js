@@ -43,13 +43,15 @@ export const building = {
         vec2 fw=fwidth(g); float lod=1.-smoothstep(.35,.9,max(fw.x,fw.y));
         vec2 c=fract(g); vec2 id=floor(g);
         float win=smoothstep(.16,.26,c.x)*smoothstep(.84,.74,c.x)*smoothstep(.22,.32,c.y)*smoothstep(.82,.72,c.y);
-        float on=step(.7,hash(id+seed*91.));
-        vec3 warm=mix(vec3(1.,.78,.36),vec3(.62,.86,1.),step(.78,hash(id.yx+seed*37.)));
+        float on=step(.66,hash(id+seed*91.));
+        vec3 warm=mix(vec3(1.,.78,.36),vec3(1.,.95,.86),step(.72,hash(id.yx+seed*37.)));
         // Dari jauh jendela melebur jadi pendar rata-rata.
-        col+=uNight*warm*mix(.05+.07*seed,win*on*1.35,lod);
+        col+=uNight*warm*mix(.05+.34*seed*seed*seed,win*on*2.6,lod);
       }
       float rim=roof?0.:smoothstep(.16,.0,vInfo.y-vW.y);
-      col+=vec3(.16,.5,.82)*rim*(.16+.34*uNight)*step(1.1,vInfo.y);
+      col+=vec3(1.,.76,.42)*rim*(.04+.3*uNight)*step(1.1,vInfo.y);
+      // Sebagian atap memantulkan lampu kota di sekitarnya.
+      if(roof) col+=uNight*vec3(1.,.62,.26)*(.004+.05*pow(noise(vW.xz*.035),2.)*(.4+seed));
       gl_FragColor=vec4(finish(col,vW),1.);
       #include <colorspace_fragment>
     }`,
@@ -70,8 +72,8 @@ export const road = {
       float c=cars(vF.x*dir, uTime*.55, 3.+side)*body;
       vec3 light=side>0.?vec3(1.,.9,.66):vec3(1.,.24,.2);
       float far=smoothstep(900.,250.,length(vW-cameraPosition));
-      vec3 col=uRoad*(uAmb+uSunCol*max(uSunDir.y,0.))+vec3(.42,.27,.11)*uNight*(.35+.65*smoothstep(.6,1.,lane));
-      col+=light*c*far*(.18+.95*uNight);
+      vec3 col=uRoad*(uAmb+uSunCol*max(uSunDir.y,0.))+vec3(1.,.56,.17)*uNight*(.28+1.*smoothstep(.55,1.,lane));
+      col+=light*c*far*(.25+1.9*uNight);
       gl_FragColor=vec4(finish(col,vW),1.);
       #include <colorspace_fragment>
     }`,
@@ -86,7 +88,7 @@ export const flat = {
     void main(){
       vec3 col=uBase*(uAmb+uSunCol*max(uSunDir.y,0.));
       col*=.86+.28*noise(vW.xz*.05);
-      if(uWater>.5){ float r=noise(vW.xz*.6+uTime*.25)*noise(vW.zx*.45-uTime*.2); col+=uFog*.35+vec3(.3,.55,.7)*r*.5; }
+      if(uWater>.5){ float r=noise(vW.xz*.6+uTime*.25)*noise(vW.zx*.45-uTime*.2); col+=uFog*.35+vec3(.8,.72,.6)*r*(.12+.2*uNight); }
       col+=uBase*uGlow*(.8+.2*sin(uTime*1.5));
       gl_FragColor=vec4(finish(col,vW),1.);
       #include <colorspace_fragment>
@@ -105,7 +107,7 @@ export const terrain = {
       // Garis kontur ketinggian setiap 100 meter.
       float h=vW.y/10.; float l=abs(fract(h-.5)-.5)/max(fwidth(h),.0001);
       float near=smoothstep(3200.,900.,length(vW-cameraPosition));
-      col+=vec3(.12,.36,.58)*(1.-smoothstep(.0,1.4,l))*step(12.,vW.y)*(.12+.3*uNight)*near;
+      col+=vec3(.62,.5,.32)*(1.-smoothstep(.0,1.4,l))*step(12.,vW.y)*(.05+.13*uNight)*near;
       // Siluet gunung tetap terbaca di balik kabut.
       gl_FragColor=vec4(mix(col,finish(col,vW),mix(1.,.74,smoothstep(24.,120.,vW.y))),1.);
       #include <colorspace_fragment>
@@ -124,7 +126,7 @@ export const sky = {
       float s=max(dot(d,uSunDir),0.);
       col+=uSunCol*(pow(s,6.)*.16+pow(s,260.)*1.4)*(1.-uCloud*.7)*(1.-uNight*.86);
       vec2 g=d.xz/(d.y+.25)*70.; vec2 id=floor(g); float r=hash(id);
-      col+=vec3(.8,.9,1.)*step(.985,r)*smoothstep(.45,.0,length(fract(g)-.5))*uNight*(1.-uCloud*.8)*smoothstep(.05,.3,y)*(.6+.4*sin(uTime*2.+r*60.));
+      col+=vec3(1.,.97,.9)*step(.985,r)*smoothstep(.45,.0,length(fract(g)-.5))*uNight*(1.-uCloud*.8)*smoothstep(.05,.3,y)*(.6+.4*sin(uTime*2.+r*60.));
       float c=fbm(d.xz/(d.y+.18)*1.7+uTime*.006);
       c=smoothstep(.62-uCloud*.32,.95,c)*smoothstep(.03,.22,y);
       col=mix(col,mix(uFog*1.18+uSunCol*.1,uFog*.7,uNight*.5),c*(.25+.55*uCloud));

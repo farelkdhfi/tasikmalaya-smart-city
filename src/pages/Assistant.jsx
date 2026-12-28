@@ -22,7 +22,7 @@ export default function Assistant() {
 
   return (
     <div ref={stage} className="pointer-events-none relative flex h-[calc(100dvh-7.5rem)] flex-col lg:h-[calc(100dvh-4rem)] lg:flex-row">
-      <div className="relative h-[34%] min-h-0 bg-[radial-gradient(closest-side,rgb(7_21_39/0.72),transparent)] lg:h-full lg:flex-1">
+      <div className="relative h-[34%] min-h-0 bg-[radial-gradient(closest-side,rgb(0_0_0/0.8),transparent)] lg:h-full lg:flex-1">
         <Hologram mood={bot.mood} onTap={() => {}} className="pointer-events-auto absolute inset-x-[12%] inset-y-0 h-full w-[76%]" />
       </div>
       <section className="glass pointer-events-auto flex min-h-0 flex-1 flex-col border-t border-line px-4 pt-4 pb-4 sm:px-6 lg:w-125 lg:flex-none lg:border-t-0 lg:border-l">

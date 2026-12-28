@@ -10,7 +10,7 @@ const TONES = {
 }
 
 export function Badge({ tone = 'neutral', children }) {
-  return <span className={`inline-flex items-center rounded-md px-2 py-0.5 text-[13px] font-medium ${TONES[tone]}`}>{children}</span>
+  return <span className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-[13px] font-medium ${TONES[tone]}`}>{children}</span>
 }
 
 const STAGE = { sm: 'h-[40svh] min-h-72', md: 'h-[60svh] min-h-96', lg: 'h-[72svh] min-h-110' }
@@ -26,8 +26,8 @@ export function Page({ title, lead, actions, children, size = 'md', stage: extra
         <StageTools />
         <header className="relative mx-auto flex w-full max-w-6xl flex-col gap-4 px-4 pb-7 sm:px-6 md:flex-row md:items-end md:justify-between">
           <div data-reserve className="max-w-xl">
-            <h1 className="text-[36px] leading-[1.08] font-semibold md:text-[52px]">{title}</h1>
-            {lead && <p className="mt-2 text-[17px] leading-relaxed text-[#cfe0f0]">{lead}</p>}
+            <h1 className="text-[36px] leading-[1.08] font-medium md:text-[54px]">{title}</h1>
+            {lead && <p className="mt-2 text-[17px] leading-relaxed text-[#d6d4cf]">{lead}</p>}
           </div>
           {(actions || extra) && <div data-reserve className="pointer-events-auto flex flex-wrap items-center gap-2">{extra}{actions}</div>}
         </header>
@@ -77,7 +77,7 @@ export function Dialog({ open, onClose, title, children, wide }) {
       ref={ref} aria-labelledby={titleId}
       onCancel={(e) => { e.preventDefault(); onClose() }}
       onMouseDown={(e) => { if (e.target === ref.current) onClose() }}
-      className={`m-auto max-h-[92dvh] w-[calc(100%-1.5rem)] overflow-y-auto crest border border-line bg-panel p-0 text-ink ${wide ? 'max-w-3xl' : 'max-w-lg'}`}
+      className={`m-auto max-h-[92dvh] w-[calc(100%-1.5rem)] overflow-y-auto rounded-3xl border border-line bg-panel p-0 text-ink ${wide ? 'max-w-3xl' : 'max-w-lg'}`}
     >
       {open && (
         <div className="p-5 sm:p-7">
@@ -94,11 +94,11 @@ export function Dialog({ open, onClose, title, children, wide }) {
 
 export function Segmented({ value, onChange, options, label }) {
   return (
-    <div role="group" aria-label={label} className="flex max-w-full gap-1 overflow-x-auto rounded-lg bg-wash p-1">
+    <div role="group" aria-label={label} className="flex max-w-full gap-1 overflow-x-auto rounded-full border border-line bg-black/60 p-1">
       {options.map(([id, text]) => (
         <button
           key={id} type="button" aria-pressed={value === id} onClick={() => onChange(id)}
-          className={`min-h-10 flex-1 rounded-md px-3.5 text-[15px] font-medium whitespace-nowrap transition-colors md:min-h-8 ${value === id ? 'bg-azure-deep text-ink' : 'text-muted hover:text-ink'}`}
+          className={`min-h-10 flex-1 rounded-full px-4 text-[15px] font-medium whitespace-nowrap transition-colors md:min-h-8 ${value === id ? 'bg-ink text-black' : 'text-muted hover:text-ink'}`}
         >
           {text}
         </button>
@@ -159,7 +159,7 @@ export function CheckRow({ checked, onChange, children, extra }) {
     <li className="flex items-center gap-2">
       <label className="flex min-h-12 flex-1 cursor-pointer items-center gap-3 py-2">
         <input type="checkbox" checked={checked} onChange={onChange} className="peer sr-only" />
-        <span aria-hidden="true" className={`grid size-5.5 shrink-0 place-items-center rounded-md border transition-colors peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-brand ${checked ? 'border-brand bg-brand text-night' : 'border-[#4d7296] bg-field'}`}>
+        <span aria-hidden="true" className={`grid size-5.5 shrink-0 place-items-center rounded-md border transition-colors peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-brand ${checked ? 'border-brand bg-brand text-night' : 'border-[#5a5a5e] bg-field'}`}>
           {checked && <Check size={15} strokeWidth={3} />}
         </span>
         <span className={checked ? 'text-muted' : ''}>{children}</span>

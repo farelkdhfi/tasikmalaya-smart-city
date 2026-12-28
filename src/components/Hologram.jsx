@@ -74,10 +74,10 @@ const shaders = {
 }
 
 const MOODS = {
-  idle: { open: 0.84, spin: 0.22, level: 0.03, flow: 0, a: '#ffd02e', b: '#ff5a4d' },
-  listening: { open: 1, spin: 0.08, level: 0.12, flow: 0, a: '#6cc8ff', b: '#2f86ff' },
-  thinking: { open: 0.3, spin: 3.4, level: 0.1, flow: 1, a: '#ffd02e', b: '#57b8ff' },
-  speaking: { open: 0.95, spin: 0.45, level: 0.5, flow: 0, a: '#ffd02e', b: '#ff5a4d' },
+  idle: { open: 0.84, spin: 0.22, level: 0.03, flow: 0, a: '#f7c74e', b: '#ff5a4d' },
+  listening: { open: 1, spin: 0.08, level: 0.12, flow: 0, a: '#fff3d6', b: '#e9b949' },
+  thinking: { open: 0.3, spin: 3.4, level: 0.1, flow: 1, a: '#f7c74e', b: '#ffffff' },
+  speaking: { open: 0.95, spin: 0.45, level: 0.5, flow: 0, a: '#f7c74e', b: '#ff5a4d' },
   alert: { open: 1, spin: 0.9, level: 0.6, flow: 0, a: '#ff7a6b', b: '#ff2f3d' },
 }
 

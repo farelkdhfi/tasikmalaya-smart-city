@@ -36,7 +36,7 @@ export default function City() {
       </>}>
       {w ? (
         <>
-          <p className="text-[15px] text-muted">Deretan batang di kota menunjukkan 24 jam ke depan: makin tinggi makin panas, makin biru makin besar peluang hujannya.</p>
+          <p className="text-[15px] text-muted">Deretan batang di kota menunjukkan 24 jam ke depan: makin tinggi makin panas, makin putih makin besar peluang hujannya.</p>
           <Stats items={[
             ['Sekarang', `${Math.round(w.temp)}°`, `${sky(w.code)}, terasa ${Math.round(w.feels)}°`],
             ['Kelembapan', `${w.humidity}%`],
@@ -50,7 +50,7 @@ export default function City() {
           <Section title="7 hari ke depan">
             <div className="overflow-x-auto">
               <table className="w-full min-w-140 text-left">
-                <thead><tr className="border-b border-brand/60 text-[15px]">{['Hari', 'Cuaca', 'Suhu', 'Peluang hujan', 'Curah hujan'].map((h) => <th key={h} className="py-2.5 pr-4 font-medium">{h}</th>)}</tr></thead>
+                <thead><tr className="border-b border-[#5a5a5e] text-[15px]">{['Hari', 'Cuaca', 'Suhu', 'Peluang hujan', 'Curah hujan'].map((h) => <th key={h} className="py-2.5 pr-4 font-medium">{h}</th>)}</tr></thead>
                 <tbody className="divide-y divide-line">
                   {weather.data.days.map((d, i) => (
                     <tr key={d.t}>

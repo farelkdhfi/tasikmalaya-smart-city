@@ -30,7 +30,7 @@ export default function SearchBody({ onClose }) {
         {rows.map((r, i) => (
           <li key={r.to}>
             <button type="button" onClick={() => open(r)} onMouseMove={() => setIndex(i)}
-              className={`w-full rounded-lg px-3 py-2.5 text-left ${i === active ? 'bg-brand-soft' : ''}`}>
+              className={`w-full rounded-2xl px-4 py-2.5 text-left ${i === active ? 'bg-brand-soft' : ''}`}>
               <span className="block font-medium">{r.label}</span>
               <span className="block text-[15px] text-muted">{r.desc}</span>
             </button>
