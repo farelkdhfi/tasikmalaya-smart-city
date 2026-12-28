@@ -1,5 +1,5 @@
 import { Copy, LocateFixed } from 'lucide-react'
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import CallList from '../components/CallList'
 import MapView from '../components/MapView'
 import { DeleteButton, Empty, Field, Notice, Page, Section } from '../components/ui'
@@ -7,7 +7,9 @@ import { copy, waLink } from '../lib/files'
 import { dateTime } from '../lib/format'
 import { locate, mapsLink, reverse } from '../lib/geo'
 import { NONE } from '../lib/reports'
+import { useScene } from '../lib/useScene'
 import { uid, useStore } from '../lib/store'
+import { flyTo } from '../world/bridge'
 import { toast } from '../lib/toast'
 
 const cleanPhone = (v) => {
@@ -28,9 +30,13 @@ export default function Emergency() {
       setHere(base)
       const place = await reverse(point).catch(() => '')
       setHere({ ...base, place })
+      flyTo(point, 60)
     } catch (e) { toast(e.message, 'danger') }
     setBusy(false)
   }
+  useScene(useMemo(() => (here
+    ? { markers: [{ id: 'saya', point: here.point, label: 'Lokasi kamu', sub: here.place.split(',')[0], tone: 'danger' }], pulse: { point: here.point, tone: 'danger' } }
+    : { pulse: { point: [-7.3275, 108.2207], tone: 'danger' } }), [here]))
   const text = here && `Saya butuh bantuan. Lokasi saya${here.place ? ` di ${here.place}` : ''}: ${mapsLink(here.point)} (${dateTime(here.at)})`
 
   const add = (e) => {
@@ -45,7 +51,7 @@ export default function Emergency() {
   }
 
   return (
-    <Page title="Darurat" lead="Ada yang terancam bahaya? Telepon 112 sekarang. Sebutkan lokasi lebih dulu, lalu kejadiannya.">
+    <Page size="sm" title="Darurat" lead="Ada yang terancam bahaya? Telepon 112 sekarang. Sebutkan lokasi lebih dulu, lalu kejadiannya.">
       <CallList ids={['gece', 'medis', 'polisi', 'damkar', 'sapa']} />
       <Section title="Lokasi saya" note="Bacakan ke petugas atau kirim ke keluarga."
         action={<button type="button" className="btn btn-primary" onClick={find} disabled={busy}><LocateFixed size={17} />{busy ? 'Membaca lokasi…' : here ? 'Perbarui lokasi' : 'Tampilkan lokasi saya'}</button>}>

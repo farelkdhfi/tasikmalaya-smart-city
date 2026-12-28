@@ -3,10 +3,13 @@ import { useSearchParams } from 'react-router-dom'
 import { Badge, Field, Notice, Page, Progress, Section } from '../components/ui'
 import { COURSES } from '../data/courses'
 import { date } from '../lib/format'
+import { useScene } from '../lib/useScene'
+import { PLACES } from '../world/views'
 import { useStore } from '../lib/store'
 import { toast } from '../lib/toast'
 
 const EMPTY = {}
+const SCENE = { arcs: ['dadaha', 'alun-alun', 'asia plaza', 'cikurubuk', 'stasiun'].map((k, i) => [PLACES.unsil, PLACES[k], i % 2 ? 'gold' : 'brand']), markers: [{ id: 'unsil', point: PLACES.unsil, label: 'Universitas Siliwangi', tone: 'gold' }] }
 const PROFILE = { name: '' }
 const FRESH = { read: [], best: 0, doneAt: null }
 
@@ -125,6 +128,7 @@ function Course({ course, state, update, onBack }) {
 }
 
 export default function Academy() {
+  useScene(SCENE)
   const [progress, setProgress] = useStore('courses', EMPTY)
   const [params, setParams] = useSearchParams()
   const course = COURSES.find((c) => c.id === params.get('kelas'))

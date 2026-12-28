@@ -5,12 +5,16 @@ import { Dialog, Empty, Page, Section } from '../components/ui'
 import { downloadIcs } from '../lib/files'
 import { EVENT_TYPES, eventStart, FIXED_DAYS, toIcs, useEvents } from '../lib/events'
 import { at, fullDate, isoDay, relative, useNow } from '../lib/format'
+import { useScene } from '../lib/useScene'
 import { toast } from '../lib/toast'
 
 const monthName = new Intl.DateTimeFormat('id-ID', { month: 'long', year: 'numeric', timeZone: 'UTC' })
 const pad = (n) => String(n).padStart(2, '0')
 
+const SCENE = { markers: [{ id: 'alun', point: [-7.32618, 108.22426], label: 'Alun-Alun', tone: 'gold' }, { id: 'agung', point: [-7.32607, 108.21996], label: 'Masjid Agung' }], pulse: { point: [-7.32618, 108.22426], tone: 'gold' } }
+
 export default function Agenda() {
+  useScene(SCENE)
   const now = useNow()
   const today = isoDay(now)
   const { events, save, remove } = useEvents()
@@ -71,7 +75,7 @@ export default function Agenda() {
                 <button key={i} type="button" onClick={() => setSelected(d)} aria-pressed={d === selected}
                   aria-label={`${fullDate(at(d))}${special ? `, ${special}` : ''}, ${list.length} kegiatan`}
                   className={`relative min-h-14 border-r border-b border-line p-1 text-left align-top md:min-h-22 md:p-1.5 ${d === selected ? 'bg-brand-soft' : 'hover:bg-wash'}`}>
-                  <span className={`grid size-7 place-items-center rounded-full text-[15px] ${d === today ? 'bg-brand font-semibold text-white' : special ? 'font-semibold text-danger' : ''}`}>{n}</span>
+                  <span className={`grid size-7 place-items-center rounded-full text-[15px] ${d === today ? 'bg-gold font-semibold text-night' : special ? 'font-semibold text-danger' : ''}`}>{n}</span>
                   <span className="mt-0.5 hidden md:block">
                     {list.slice(0, 2).map((e) => <span key={e.id} className="block truncate text-[13px] text-brand">{e.title}</span>)}
                     {list.length > 2 && <span className="block text-[13px] text-muted">+{list.length - 2} lagi</span>}

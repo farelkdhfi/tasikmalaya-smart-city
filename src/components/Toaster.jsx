@@ -18,7 +18,7 @@ export default function Toaster() {
   }, [])
   return (
     <div ref={ref} popover="manual" role="status" aria-live="polite"
-      className={`inset-auto bottom-20 left-1/2 m-0 w-max max-w-[calc(100%-2rem)] -translate-x-1/2 rounded-lg px-4 py-3 text-[15px] font-medium text-white lg:bottom-8 ${item?.tone === 'danger' ? 'bg-danger' : 'bg-ink'}`}>
+      className={`inset-auto bottom-20 left-1/2 m-0 w-max max-w-[calc(100%-2rem)] -translate-x-1/2 rounded-lg px-4 py-3 text-[15px] font-medium text-white lg:bottom-8 ${item?.tone === 'danger' ? 'bg-danger' : 'border border-line bg-raised'}`}>
       {item?.text}
     </div>
   )

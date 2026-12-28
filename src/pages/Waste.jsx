@@ -7,14 +7,17 @@ import { ITEMS, WASTE } from '../data/waste'
 import { downloadCsv, downloadIcs } from '../lib/files'
 import { addDays, at, date, day, isoDay, num } from '../lib/format'
 import { NONE } from '../lib/reports'
+import { useScene } from '../lib/useScene'
 import { uid, useStore } from '../lib/store'
 import { toast } from '../lib/toast'
 
 const CATS = ['sampah']
+const SCENE = { green: true, markers: [{ id: 'situ', point: [-7.33415, 108.18711], label: 'Situ Gede', tone: 'ok' }] }
 const PICKUP = { days: [], time: '06:00' }
 const DAYS = [['MO', 'Senin'], ['TU', 'Selasa'], ['WE', 'Rabu'], ['TH', 'Kamis'], ['FR', 'Jumat'], ['SA', 'Sabtu'], ['SU', 'Minggu']]
 
 export default function Waste() {
+  useScene(SCENE)
   const [q, setQ] = useState('')
   const [log, setLog] = useStore('waste', NONE)
   const [pickup, setPickup] = useStore('pickup', PICKUP)

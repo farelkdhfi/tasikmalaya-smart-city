@@ -1,11 +1,13 @@
 import { LocateFixed } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { directionsLink, distanceKm, kmText, locate } from '../lib/geo'
+import { useScene } from '../lib/useScene'
 import { toast } from '../lib/toast'
+import { flyTo, pulse } from '../world/bridge'
 import MapView from './MapView'
 import { Section } from './ui'
 
-export default function Nearby({ title, places, moreQuery }) {
+export default function Nearby({ title, places, moreQuery, tone = 'brand' }) {
   const [me, setMe] = useState(null)
   const [busy, setBusy] = useState(false)
 
@@ -16,6 +18,13 @@ export default function Nearby({ title, places, moreQuery }) {
     ...places.map((p) => ({ id: p.name, point: p.point, label: p.name })),
     ...(me ? [{ id: 'me', point: me, label: 'Lokasi kamu', tone: 'danger' }] : []),
   ], [places, me])
+
+  useScene(useMemo(() => ({
+    markers: [
+      ...(me ? [{ id: 'saya', point: me, label: 'Lokasi kamu', tone: 'gold' }] : []),
+      ...list.map((p) => ({ id: p.name, point: p.point, label: p.name, sub: p.km === null ? '' : kmText(p.km), tone, onClick: () => { flyTo(p.point, 70); pulse(p.point, tone) } })),
+    ],
+  }), [list, me, tone]))
 
   const find = async () => {
     setBusy(true)

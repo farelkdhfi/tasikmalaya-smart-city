@@ -98,7 +98,7 @@ export default function Health() {
             <p className="text-sm text-muted">Menurut American Heart Association, tensi di atas 180/120 disertai nyeri dada, sesak, atau gangguan saraf adalah keadaan darurat. Telepon 119 atau 112.</p>
           </form>
           <div>
-            {chart.length > 1 && <Lines data={chart} unit="mmHg" height={220} label="Grafik tekanan darah" lines={[{ key: 'sys', name: 'Angka atas', color: '#2a5fc4', dots: true }, { key: 'dia', name: 'Angka bawah', color: '#b8641a', dots: true }]} />}
+            {chart.length > 1 && <Lines data={chart} unit="mmHg" height={220} label="Grafik tekanan darah" lines={[{ key: 'sys', name: 'Angka atas', color: '#3987e5', dots: true }, { key: 'dia', name: 'Angka bawah', color: '#c98500', dots: true }]} />}
             {vitals.length ? (
               <ul className="mt-4 max-h-56 divide-y divide-line overflow-y-auto border-y border-line text-[15px]">
                 {vitals.map((v) => <li key={v.id} className="flex items-center justify-between gap-3"><span><strong className="font-semibold">{v.sys}/{v.dia}</strong>{v.pulse && `, nadi ${v.pulse}`}</span><span className="ml-auto text-muted">{dateShort(v.at)}, {time(v.at)}</span><DeleteButton onDelete={() => setVitals((l) => l.filter((x) => x.id !== v.id))} /></li>)}
@@ -123,7 +123,7 @@ export default function Health() {
         <ul className="mb-5 grid list-disc gap-x-10 gap-y-1 pl-5 md:grid-cols-2">{SIGNS.map((s) => <li key={s}>{s}</li>)}</ul>
         <CallList ids={['medis', 'gece']} />
       </Section>
-      <Nearby title="Rumah sakit" places={HOSPITALS} moreQuery="puskesmas Tasikmalaya" />
+      <Nearby title="Rumah sakit" places={HOSPITALS} tone="danger" moreQuery="puskesmas Tasikmalaya" />
 
       <Dialog open={visit !== null} onClose={() => setVisit(null)} title={visit?.id ? 'Ubah janji temu' : 'Tambah janji temu'}>
         <EventForm value={{ ...visit, type: 'kesehatan' }} lockType="kesehatan" onDelete={(id) => { remove(id); setVisit(null); toast('Janji dihapus') }} onSave={(e) => { if (save(e)) { setVisit(null); toast('Janji disimpan') } }} />

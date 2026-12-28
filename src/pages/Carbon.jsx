@@ -4,6 +4,7 @@ import { CheckRow, DeleteButton, Empty, Field, Page, Section, Stats } from '../c
 import { ECO } from '../data/checklists'
 import { addDays, at, isoDay, num } from '../lib/format'
 import { NONE } from '../lib/reports'
+import { useScene } from '../lib/useScene'
 import { useStore } from '../lib/store'
 import { toast } from '../lib/toast'
 
@@ -14,12 +15,14 @@ const FACTORS = [
   { id: 'lpg', label: 'LPG', unit: 'kg', factor: 3, hint: 'Satu tabung melon berisi 3 kg' },
 ]
 const DAILY = {}
+const SCENE = { green: true, markers: [{ id: 'situ', point: [-7.33415, 108.18711], label: 'Situ Gede', tone: 'ok' }] }
 const monthName = new Intl.DateTimeFormat('id-ID', { month: 'short', year: '2-digit', timeZone: 'UTC' })
 const fullMonth = new Intl.DateTimeFormat('id-ID', { month: 'long', year: 'numeric', timeZone: 'UTC' })
 const label = (m) => monthName.format(new Date(`${m}-01T00:00:00Z`))
 const sum = (v) => FACTORS.reduce((n, f) => n + (Number(v[f.id]) || 0) * f.factor, 0)
 
 export default function Carbon() {
+  useScene(SCENE)
   const today = isoDay()
   const [log, setLog] = useStore('carbon', NONE)
   const [habits, setHabits] = useStore('eco', DAILY)

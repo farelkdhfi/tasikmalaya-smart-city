@@ -4,6 +4,7 @@ import { Bars, TrendArea } from '../components/charts'
 import { Badge, LoadState, Page, Section, Stats } from '../components/ui'
 import { DISTRICTS } from '../data/places'
 import { dateShort, day, num, time, useNow } from '../lib/format'
+import { useScene } from '../lib/useScene'
 import { aqiLevel, compass, nextHours, sky, useAir, useDistrict, useWeather } from '../lib/weather'
 
 export default function City() {
@@ -17,14 +18,25 @@ export default function City() {
   const a = air.data?.now
   const level = a && aqiLevel(a.aqi)
 
+  // Lengkung 24 batang di atas kota: tinggi = suhu, warna = peluang hujan.
+  useScene(useMemo(() => {
+    const temps = hours.map((h) => h.temp)
+    const lo = Math.min(...temps); const hi = Math.max(...temps)
+    return {
+      markers: DISTRICTS.map((d) => ({ id: d.name, point: d.point, label: d.name, sub: d.name === district && w ? `${Math.round(w.temp)}°, ${sky(w.code).toLowerCase()}` : '', tone: d.name === district ? 'gold' : 'brand', onClick: () => setDistrict(d.name) })).sort((x) => (x.id === district ? -1 : 0)),
+      bars: hours.length ? { point: [-7.332, 108.22], items: hours.map((h) => ({ value: (h.temp - lo) / (hi - lo || 1), tone: h.chance / 100 })) } : null,
+    }
+  }, [hours, district, w, setDistrict]))
+
   return (
-    <Page title="Cuaca dan udara" lead={weather.at ? `Kecamatan ${district}, diperbarui pukul ${time(weather.at)}.` : `Kecamatan ${district}.`}
+    <Page size="lg" title="Cuaca dan udara" lead={weather.at ? `Kecamatan ${district}, diperbarui pukul ${time(weather.at)}.` : `Kecamatan ${district}.`}
       actions={<>
         <select className="input w-auto!" aria-label="Kecamatan" value={district} onChange={(e) => setDistrict(e.target.value)}>{DISTRICTS.map((d) => <option key={d.name}>{d.name}</option>)}</select>
         <button type="button" className="btn btn-secondary" disabled={weather.busy || air.busy} onClick={() => { weather.refresh(); air.refresh() }}><RotateCw size={16} className={weather.busy ? 'animate-spin' : ''} />Perbarui</button>
       </>}>
       {w ? (
         <>
+          <p className="text-[15px] text-muted">Deretan batang di kota menunjukkan 24 jam ke depan: makin tinggi makin panas, makin biru makin besar peluang hujannya.</p>
           <Stats items={[
             ['Sekarang', `${Math.round(w.temp)}°`, `${sky(w.code)}, terasa ${Math.round(w.feels)}°`],
             ['Kelembapan', `${w.humidity}%`],
@@ -38,7 +50,7 @@ export default function City() {
           <Section title="7 hari ke depan">
             <div className="overflow-x-auto">
               <table className="w-full min-w-140 text-left">
-                <thead><tr className="border-b border-ink text-[15px]">{['Hari', 'Cuaca', 'Suhu', 'Peluang hujan', 'Curah hujan'].map((h) => <th key={h} className="py-2.5 pr-4 font-medium">{h}</th>)}</tr></thead>
+                <thead><tr className="border-b border-brand/60 text-[15px]">{['Hari', 'Cuaca', 'Suhu', 'Peluang hujan', 'Curah hujan'].map((h) => <th key={h} className="py-2.5 pr-4 font-medium">{h}</th>)}</tr></thead>
                 <tbody className="divide-y divide-line">
                   {weather.data.days.map((d, i) => (
                     <tr key={d.t}>

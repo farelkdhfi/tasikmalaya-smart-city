@@ -3,6 +3,7 @@ import CCTVPlayer from '../components/CCTVPlayer'
 import ReportCenter from '../components/ReportCenter'
 import { MoreLink, Page, Section, Segmented } from '../components/ui'
 import { CAMERAS, streamUrl } from '../data/cctv'
+import { useScene } from '../lib/useScene'
 import { useStore } from '../lib/store'
 
 const DEFAULT = { layout: 2, ids: ['simpanglima', 'masjidagungptz'] }
@@ -33,10 +34,18 @@ export default function Traffic() {
     ? { ...view, layout: Math.max(1, ids.length > 1 ? view.layout : 1), ids: ids.length > 1 ? ids.filter((x) => x !== id) : ids }
     : { ...view, ids: [id, ...ids].slice(0, view.layout) })
 
+  useScene(useMemo(() => ({
+    markers: CAMERAS.filter((c) => c.point).map((c) => ({
+      id: c.id, point: c.point, label: c.name, sub: online[c.id] === false ? 'Tidak ada siaran' : ids.includes(c.id) ? 'Sedang ditampilkan' : 'Ketuk untuk menonton',
+      tone: online[c.id] === false ? 'danger' : ids.includes(c.id) ? 'gold' : 'brand',
+      onClick: () => { if (!ids.includes(c.id)) setView((v) => ({ ...v, ids: [c.id, ...ids].slice(0, v.layout) })); document.getElementById('layar')?.scrollIntoView({ behavior: 'smooth', block: 'start' }) },
+    })),
+  }), [online, ids, setView]))
+
   return (
     <Page title="CCTV lalu lintas" lead="Siaran langsung kamera ATCS Kota Tasikmalaya."
       actions={<Segmented label="Jumlah layar" value={view.layout} onChange={setLayout} options={[[1, '1 layar'], [2, '2 layar'], [4, '4 layar']]} />}>
-      <div className={`grid gap-6 ${view.layout > 1 ? 'md:grid-cols-2' : ''}`}>
+      <div id="layar" className={`grid scroll-mt-20 gap-6 ${view.layout > 1 ? 'md:grid-cols-2' : ''}`}>
         {ids.map((id) => <CCTVPlayer key={id} camera={CAMERAS.find((c) => c.id === id)} />)}
       </div>
       <Section title="Semua kamera" note="Pilih kamera untuk ditampilkan. Pilihanmu diingat untuk kunjungan berikutnya." action={<MoreLink to="/Transport">Cari rute</MoreLink>}>

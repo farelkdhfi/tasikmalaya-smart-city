@@ -17,6 +17,8 @@ export default function MyData() {
   const [children] = useStore('children', NONE)
   const [contacts] = useStore('contacts', NONE)
 
+  const [lite, setLite] = useStore('lite', false)
+
   const restore = async (e) => {
     const file = e.target.files[0]
     e.target.value = ''
@@ -37,6 +39,9 @@ export default function MyData() {
           <Field label="Nama" hint="Dipakai di catatan belajar."><input className="input" autoComplete="name" value={profile.name} onChange={(e) => setProfile({ ...profile, name: e.target.value })} /></Field>
           <Field label="Kecamatan" hint="Dipakai untuk cuaca dan kualitas udara."><select className="input" value={district} onChange={(e) => setDistrict(e.target.value)}>{DISTRICTS.map((d) => <option key={d.name}>{d.name}</option>)}</select></Field>
         </div>
+      </Section>
+      <Section title="Kota 3D" note="Matikan kalau HP terasa berat atau baterai menipis. Semua layanan tetap jalan.">
+        <button type="button" className="btn btn-secondary" aria-pressed={lite} onClick={() => setLite(!lite)}>{lite ? 'Nyalakan kota 3D' : 'Matikan kota 3D'}</button>
       </Section>
       <Section title="Cadangan" note="Unduh sebelum ganti HP atau membersihkan browser, lalu pulihkan di perangkat baru. Isinya data pribadi, jadi simpan di tempat aman.">
         <div className="flex flex-wrap gap-2">

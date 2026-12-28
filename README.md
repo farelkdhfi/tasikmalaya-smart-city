@@ -1,10 +1,21 @@
 # Tasikmalaya Smart City
 
-Layanan kota dalam satu tempat: cuaca, CCTV, rute, laporan warga, kesehatan, dan nomor darurat. Seluruhnya berjalan di browser, tanpa backend dan tanpa database.
+Kota Tasikmalaya dalam 3D di browser, dibangun dari puluhan ribu tapak bangunan asli OpenStreetMap. Setiap layanan punya tempatnya di kota: cuaca, CCTV, rute, laporan warga, kesehatan, dan nomor darurat. Tanpa backend dan tanpa database.
 
 Demo: https://tasikmalaya-smart-city.vercel.app/
 
 Juara Harapan 2, FIT Competition 2024. Proyek mandiri, bukan kanal resmi Pemerintah Kota Tasikmalaya.
+
+## Kota 3D
+
+- Bangunan, jalan, sungai, dan sawah dari data peta. Tinggi bangunan perkiraan dari luas tapaknya.
+- Langit, hujan, dan cahaya mengikuti cuaca dan jam sebenarnya. Garis waktu di beranda menampilkan kota sampai 24 jam ke depan.
+- Kamera berpindah ke lokasi yang sesuai di tiap halaman. Rute, gempa, CCTV, dan laporan tampil langsung di kota.
+- Ketajaman turun otomatis di perangkat yang berat. Kota 3D bisa dimatikan, dan semua layanan tetap jalan tanpa WebGL.
+
+## Asisten
+
+Hologram payung geulis yang berubah sesuai keadaan: mendengarkan, berpikir, menjawab, atau darurat. Bisa diajak bicara (browser yang mendukung pengenalan suara) dan mengendalikan kota, misalnya "terbang ke Situ Gede", "ubah kota jadi malam", atau "buka CCTV".
 
 ## Fitur
 
@@ -33,6 +44,7 @@ Laporan warga disimpan di perangkat dan disampaikan oleh pengguna sendiri lewat 
 
 | Data | Sumber |
 | --- | --- |
+| Bangunan dan jalan 3D | OpenFreeMap, OpenMapTiles, OpenStreetMap |
 | Cuaca dan kualitas udara | Open-Meteo |
 | Gempa | BMKG |
 | Peta, pencarian tempat, rute | OpenStreetMap, Nominatim, routing.openstreetmap.de |
@@ -42,7 +54,7 @@ Laporan warga disimpan di perangkat dan disampaikan oleh pengguna sendiri lewat 
 
 ## Teknologi
 
-React 19, Vite 7, Tailwind CSS 4, React Router, Recharts, Leaflet, hls.js.
+React 19, Vite 7, Three.js, Tailwind CSS 4, React Router, Recharts, Leaflet, hls.js.
 
 ## Menjalankan
 
@@ -63,4 +75,5 @@ src/
   data/         data statis
   lib/          penyimpanan, API, dan logika
   pages/        satu berkas per halaman
+  world/        mesin kota 3D: petak peta, shader, langit, kamera
 ```

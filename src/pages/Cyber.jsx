@@ -3,7 +3,10 @@ import { useState } from 'react'
 import Checklist from '../components/Checklist'
 import { Badge, Field, MoreLink, Notice, Page, Section } from '../components/ui'
 import { CYBER } from '../data/checklists'
+import { DISTRICTS } from '../data/places'
 import { copy } from '../lib/files'
+import { useScene } from '../lib/useScene'
+import { PLACES } from '../world/views'
 import { inspectUrl, pwnedCount, randomPassword, strength } from '../lib/security'
 
 function PasswordCheck() {
@@ -77,7 +80,14 @@ function LinkCheck() {
   )
 }
 
+const hub = PLACES['alun-alun']
+const SCENE = {
+  dome: { point: [-7.3275, 108.2207], r: 92 },
+  arcs: [...Object.values(PLACES).slice(1, 8), ...DISTRICTS.slice(2, 8).map((d) => d.point)].map((p, i) => [hub, p, i % 3 ? 'brand' : 'gold']),
+}
+
 export default function Cyber() {
+  useScene(SCENE)
   return (
     <Page title="Keamanan digital" lead="Periksa kata sandi dan tautan sebelum terlambat.">
       <Section title="Tautan ini aman?"><LinkCheck /></Section>

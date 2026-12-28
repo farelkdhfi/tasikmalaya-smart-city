@@ -1,6 +1,8 @@
 import { Check, X } from 'lucide-react'
 import { useEffect, useId, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
+import { useStage } from '../lib/useScene'
+import StageTools from './StageTools'
 
 const TONES = {
   neutral: 'bg-wash text-muted', brand: 'bg-brand-soft text-brand', ok: 'bg-ok-soft text-ok',
@@ -11,18 +13,28 @@ export function Badge({ tone = 'neutral', children }) {
   return <span className={`inline-flex items-center rounded-md px-2 py-0.5 text-[13px] font-medium ${TONES[tone]}`}>{children}</span>
 }
 
-export function Page({ title, lead, actions, children }) {
+const STAGE = { sm: 'h-[40svh] min-h-72', md: 'h-[60svh] min-h-96', lg: 'h-[72svh] min-h-110' }
+
+// Panggung kota 3D di atas, isi layanan di bawahnya.
+export function Page({ title, lead, actions, children, size = 'md', stage: extra }) {
+  const stage = useStage()
   useEffect(() => { document.title = `${title} | Tasikmalaya Smart City` }, [title])
   return (
-    <div className="mx-auto w-full max-w-6xl px-4 pt-8 pb-20 sm:px-6 md:pt-12">
-      <header className="flex flex-col gap-5 md:flex-row md:items-end md:justify-between">
-        <div className="max-w-2xl">
-          <h1 className="text-[32px] leading-tight font-semibold md:text-[40px]">{title}</h1>
-          {lead && <p className="mt-2 text-[17px] leading-relaxed text-muted">{lead}</p>}
-        </div>
-        {actions && <div className="flex flex-wrap gap-2">{actions}</div>}
-      </header>
-      <div className="mt-9 space-y-14">{children}</div>
+    <div>
+      <div ref={stage} data-stage className={`pointer-events-none relative flex flex-col justify-end ${STAGE[size]}`}>
+        <div className="scrim absolute inset-x-0 bottom-0 h-64" />
+        <StageTools />
+        <header className="relative mx-auto flex w-full max-w-6xl flex-col gap-4 px-4 pb-7 sm:px-6 md:flex-row md:items-end md:justify-between">
+          <div data-reserve className="max-w-xl">
+            <h1 className="text-[36px] leading-[1.08] font-semibold md:text-[52px]">{title}</h1>
+            {lead && <p className="mt-2 text-[17px] leading-relaxed text-[#cfe0f0]">{lead}</p>}
+          </div>
+          {(actions || extra) && <div data-reserve className="pointer-events-auto flex flex-wrap items-center gap-2">{extra}{actions}</div>}
+        </header>
+      </div>
+      <div className="relative bg-night">
+        <div className="mx-auto w-full max-w-6xl space-y-14 px-4 pt-4 pb-20 sm:px-6">{children}</div>
+      </div>
     </div>
   )
 }
@@ -65,7 +77,7 @@ export function Dialog({ open, onClose, title, children, wide }) {
       ref={ref} aria-labelledby={titleId}
       onCancel={(e) => { e.preventDefault(); onClose() }}
       onMouseDown={(e) => { if (e.target === ref.current) onClose() }}
-      className={`m-auto max-h-[92dvh] w-[calc(100%-1.5rem)] overflow-y-auto rounded-2xl bg-white p-0 text-ink ${wide ? 'max-w-3xl' : 'max-w-lg'}`}
+      className={`m-auto max-h-[92dvh] w-[calc(100%-1.5rem)] overflow-y-auto crest border border-line bg-panel p-0 text-ink ${wide ? 'max-w-3xl' : 'max-w-lg'}`}
     >
       {open && (
         <div className="p-5 sm:p-7">
@@ -86,7 +98,7 @@ export function Segmented({ value, onChange, options, label }) {
       {options.map(([id, text]) => (
         <button
           key={id} type="button" aria-pressed={value === id} onClick={() => onChange(id)}
-          className={`min-h-10 flex-1 rounded-md px-3.5 text-[15px] font-medium whitespace-nowrap transition-colors md:min-h-8 ${value === id ? 'bg-white text-ink shadow-[0_1px_2px_rgb(18_26_43/0.14)]' : 'text-muted hover:text-ink'}`}
+          className={`min-h-10 flex-1 rounded-md px-3.5 text-[15px] font-medium whitespace-nowrap transition-colors md:min-h-8 ${value === id ? 'bg-azure-deep text-ink' : 'text-muted hover:text-ink'}`}
         >
           {text}
         </button>
@@ -147,7 +159,7 @@ export function CheckRow({ checked, onChange, children, extra }) {
     <li className="flex items-center gap-2">
       <label className="flex min-h-12 flex-1 cursor-pointer items-center gap-3 py-2">
         <input type="checkbox" checked={checked} onChange={onChange} className="peer sr-only" />
-        <span aria-hidden="true" className={`grid size-5.5 shrink-0 place-items-center rounded-md border transition-colors peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-brand ${checked ? 'border-brand bg-brand text-white' : 'border-[#9aa4b5] bg-white'}`}>
+        <span aria-hidden="true" className={`grid size-5.5 shrink-0 place-items-center rounded-md border transition-colors peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-brand ${checked ? 'border-brand bg-brand text-night' : 'border-[#4d7296] bg-field'}`}>
           {checked && <Check size={15} strokeWidth={3} />}
         </span>
         <span className={checked ? 'text-muted' : ''}>{children}</span>
@@ -159,8 +171,8 @@ export function CheckRow({ checked, onChange, children, extra }) {
 
 export function Progress({ value, max, label }) {
   return (
-    <div className="h-1.5 w-full overflow-hidden rounded-full bg-line" role="progressbar" aria-label={label} aria-valuemin={0} aria-valuemax={max} aria-valuenow={value}>
-      <div className="h-full rounded-full bg-brand transition-[width] duration-300" style={{ width: `${max ? (value / max) * 100 : 0}%` }} />
+    <div className="h-1.5 w-full overflow-hidden rounded-full bg-raised" role="progressbar" aria-label={label} aria-valuemin={0} aria-valuemax={max} aria-valuenow={value}>
+      <div className="h-full rounded-full bg-gold transition-[width] duration-300" style={{ width: `${max ? (value / max) * 100 : 0}%` }} />
     </div>
   )
 }

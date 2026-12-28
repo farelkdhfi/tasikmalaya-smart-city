@@ -1,13 +1,32 @@
 import { CONTACTS } from '../data/contacts'
 import { DISTRICTS, HOSPITALS, POLICE } from '../data/places'
 import { ITEMS, WASTE } from '../data/waste'
-import { searchServices } from '../data/services'
+import { ALL_SERVICES, searchServices } from '../data/services'
+import { PLACES } from '../world/views'
 import { eventStart } from './events'
 import { dateTime, day, fullDate, num, relative, time } from './format'
 import { loadQuakes } from './quakes'
 import { NONE, STATUS } from './reports'
 import { read } from './store'
 import { aqiLevel, currentDistrict, loadAir, loadWeather, nextHours, sky } from './weather'
+
+const pins = (list, tone) => list.map((p) => ({ id: p.name, point: p.point, label: p.name, tone }))
+const spots = () => ({ ...PLACES, ...Object.fromEntries(DISTRICTS.map((d) => [d.name.toLowerCase(), d.point])) })
+const title = (s) => s.replace(/\b\w/g, (c) => c.toUpperCase())
+
+// Perintah untuk mengendalikan kota 3D dan berpindah halaman.
+function command(t) {
+  const hour = /\b(jadi|jadikan|ubah|mode|suasana|ganti)\b.*\b(malam|siang|pagi|sore|senja)\b/.exec(t)?.[2]
+  if (hour) return { text: `Suasana kota diubah jadi ${hour}. Bilang "waktu sekarang" untuk kembali.`, links: [], sky: { hour: { malam: 21, siang: 12, pagi: 6.4, sore: 16.5, senja: 17.7 }[hour] } }
+  if (/(waktu|suasana) (sekarang|asli)|kembali ke sekarang/.test(t)) return { text: 'Suasana kota kembali mengikuti waktu dan cuaca sekarang.', links: [], sky: null }
+  const go = /^(?:tolong )?(terbang|pergi|bawa|arahkan|lihat|tunjukkan|tampilkan|buka|ke)\b(?: aku| saya| kamera| halaman| ke| menu)*\s+(.+?)[?.!]*$/.exec(t)
+  if (!go) return null
+  const place = Object.entries(spots()).find(([name]) => go[2].includes(name))
+  if (place && !/cctv|cuaca|rute/.test(go[2])) return { text: `Kamera terbang ke ${title(place[0])}.`, links: [], fly: { point: place[1], r: 62 }, markers: [{ id: 'tujuan', point: place[1], label: title(place[0]), tone: 'gold' }] }
+  if (!/^(buka|tampilkan|lihat|ke|bawa)$/.test(go[1])) return null
+  const page = ALL_SERVICES.find((s) => go[2].includes(s.label.toLowerCase())) ?? searchServices(go[2])[0]
+  return page && page.to !== '/virtual-assistant' ? { text: `Membuka ${page.label}.`, links: [], go: page.to } : null
+}
 
 const link = (label, to) => ({ label, to })
 const call = (id) => ({ label: `Telepon ${CONTACTS[id].tel}`, href: `tel:${CONTACTS[id].tel}` })
@@ -25,6 +44,8 @@ async function weather(t) {
   return {
     text: `Di ${d} sekarang ${Math.round(data.now.temp)}°C, ${sky(data.now.code).toLowerCase()}, terasa seperti ${Math.round(data.now.feels)}°C. Peluang hujan tertinggi dalam 12 jam ke depan ${top.chance}%, sekitar pukul ${time(top.t)}.`,
     links: [link('Lihat prakiraan 7 hari', '/Information')],
+    fly: { point: DISTRICTS.find((x) => x.name === d).point, r: 150 },
+    markers: [{ id: 'cuaca', point: DISTRICTS.find((x) => x.name === d).point, label: d, sub: `${Math.round(data.now.temp)}°, ${sky(data.now.code).toLowerCase()}` }],
   }
 }
 
@@ -40,7 +61,7 @@ async function quake() {
   const latest = data[0]
   const near = data.reduce((a, b) => (b.km < a.km ? b : a))
   const say = (q) => `M${q.mag.toLocaleString('id-ID')}, ${q.area}, ${q.km} km dari Tasikmalaya, ${relative(q.t)}`
-  return { text: `Data BMKG:\n\n- **Terbaru**: ${say(latest)}. ${latest.tsunami}\n${near === latest ? '' : `- **Paling dekat**: ${say(near)}.`}`, links: [link('Lihat semua gempa', '/regional-disaster')] }
+  return { text: `Data BMKG:\n\n- **Terbaru**: ${say(latest)}. ${latest.tsunami}\n${near === latest ? '' : `- **Paling dekat**: ${say(near)}.`}`, links: [link('Lihat semua gempa', '/regional-disaster')], fly: { point: PLACES['alun-alun'], r: 240 }, pulse: 'danger' }
 }
 
 function reports() {
@@ -71,16 +92,21 @@ const RULES = [
   [/cuaca|hujan|suhu|panas|mendung|cerah|gerimis/, weather],
   [/agenda|acara|kegiatan|jadwal (saya|ku)/, agenda],
   [/\bktp\b|kartu keluarga|\bkk\b|akta|disdukcapil|kependudukan/, (t) => ({ text: has(t, /hilang/) ? 'Kalau KTP hilang, minta surat keterangan kehilangan di kantor polisi, lalu bawa bersama fotokopi Kartu Keluarga ke Disdukcapil. Penggantiannya gratis.' : 'KTP elektronik diurus saat berusia 17 tahun atau sudah menikah, dengan membawa fotokopi Kartu Keluarga. Semua dokumen kependudukan gratis. Tanyakan syarat terbaru dan jam layanan ke Disdukcapil Kota Tasikmalaya sebelum berangkat.', links: has(t, /hilang/) ? [link('Isi catatan kehilangan', '/police-call-center')] : [link('Pelajari dokumen kependudukan', '/education-center?kelas=layanan')] })],
-  [/rumah sakit|\brs\b|\bigd\b|rsud/, () => ({ text: `Rumah sakit yang tercatat:\n\n${HOSPITALS.map((h) => `- **${h.name}**, ${h.address}`).join('\n')}`, links: [link('Urutkan dari yang terdekat', '/Health'), call('medis')] })],
-  [/polsek|polres|kantor polisi/, () => ({ text: `Kantor polisi yang tercatat:\n\n${POLICE.map((h) => `- **${h.name}**, ${h.address}`).join('\n')}`, links: [link('Urutkan dari yang terdekat', '/police-call-center')] })],
+  [/rumah sakit|\brs\b|\bigd\b|rsud/, () => ({ text: `Rumah sakit yang tercatat:\n\n${HOSPITALS.map((h) => `- **${h.name}**, ${h.address}`).join('\n')}`, links: [link('Urutkan dari yang terdekat', '/Health'), call('medis')], fly: { point: [-7.329, 108.222], r: 170 }, markers: pins(HOSPITALS, 'danger') })],
+  [/polsek|polres|kantor polisi/, () => ({ text: `Kantor polisi yang tercatat:\n\n${POLICE.map((h) => `- **${h.name}**, ${h.address}`).join('\n')}`, links: [link('Urutkan dari yang terdekat', '/police-call-center')], fly: { point: [-7.33, 108.213], r: 330 }, markers: pins(POLICE) })],
   [/cctv|kamera|macet/, () => ({ text: 'Kondisi jalan bisa dilihat langsung dari kamera ATCS di Simpang Lima, Masjid Agung, Alun-Alun, Nagarawangi, Rancabango, dan Padayungan.', links: [link('Buka CCTV', '/traffic')] })],
   [/^(jam|jam berapa|tanggal|hari) ?(berapa|ini|sekarang|apa)?/, () => ({ text: `Sekarang ${dateTime(Date.now())} WIB.`, links: [] })],
   [/^(halo|hai|hi|hey|assalamu|selamat|sampurasun)/, () => ({ text: 'Halo. Kamu bisa menanyakan cuaca, gempa, nomor darurat, CCTV, dokumen kependudukan, atau cara membuang sampah.', links: [] })],
 ]
 
+const URGENT = 4
+
 export async function answerLocal(raw) {
   const t = raw.toLowerCase().trim()
-  for (const [re, fn] of RULES) {
+  for (const [re, fn] of RULES.slice(0, URGENT)) if (re.test(t)) return { ...fn(t, raw), mood: 'alert' }
+  const cmd = command(t)
+  if (cmd) return cmd
+  for (const [re, fn] of RULES.slice(URGENT)) {
     if (re.test(t)) return fn(t, raw)
   }
   const item = has(t, /sampah|buang|daur ulang|pilah/) && ITEMS.find((i) => t.includes(i.name.toLowerCase()))

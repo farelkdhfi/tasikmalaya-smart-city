@@ -2,7 +2,7 @@ import L from 'leaflet'
 import { useEffect, useRef } from 'react'
 import { CITY } from '../lib/geo'
 
-const COLORS = { brand: '#143f8c', danger: '#b9252e', ok: '#1b7a45', warn: '#b57900', muted: '#566074' }
+const COLORS = { brand: '#3aaefc', danger: '#ff5a5f', ok: '#3ddc97', warn: '#ffb13d', muted: '#7f9fbd' }
 
 // markers: [{ id, point, label, tone, radius, onClick }]
 export default function MapView({ markers = [], line, picked, onPick, center = CITY, zoom = 13, fit = false, className = 'h-80', label = 'Peta' }) {
@@ -33,9 +33,9 @@ export default function MapView({ markers = [], line, picked, onPick, center = C
   useEffect(() => {
     const g = layer.current
     g.clearLayers()
-    if (line?.length) L.polyline(line, { color: COLORS.brand, weight: 5, opacity: 0.85 }).addTo(g)
+    if (line?.length) L.polyline(line, { color: '#ffd02e', weight: 5, opacity: 0.85 }).addTo(g)
     markers.forEach((m) => {
-      const c = L.circleMarker(m.point, { radius: m.radius ?? 8, color: '#fff', weight: 2, fillColor: COLORS[m.tone ?? 'brand'], fillOpacity: 1 }).addTo(g)
+      const c = L.circleMarker(m.point, { radius: m.radius ?? 8, color: '#071527', weight: 2, fillColor: COLORS[m.tone ?? 'brand'], fillOpacity: 1 }).addTo(g)
       if (m.label) {
         const el = document.createElement('span')
         el.textContent = m.label
@@ -43,7 +43,7 @@ export default function MapView({ markers = [], line, picked, onPick, center = C
       }
       if (m.onClick) c.on('click', (e) => { L.DomEvent.stopPropagation(e); m.onClick() })
     })
-    if (picked) L.circleMarker(picked, { radius: 10, color: '#fff', weight: 3, fillColor: COLORS.danger, fillOpacity: 1 }).addTo(g)
+    if (picked) L.circleMarker(picked, { radius: 10, color: '#071527', weight: 3, fillColor: COLORS.danger, fillOpacity: 1 }).addTo(g)
     if (fit) {
       const pts = [...(line ?? []), ...markers.map((m) => m.point)]
       if (pts.length > 1) map.current.fitBounds(pts, { padding: [36, 36], maxZoom: 15 })

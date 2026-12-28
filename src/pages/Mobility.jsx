@@ -1,10 +1,11 @@
 import { ArrowUpDown, LocateFixed } from 'lucide-react'
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import MapView from '../components/MapView'
 import { DeleteButton, Page, Section, Segmented } from '../components/ui'
 import { num } from '../lib/format'
 import { directionsLink, geocode, kmText, locate, reverse, route } from '../lib/geo'
 import { NONE } from '../lib/reports'
+import { useScene } from '../lib/useScene'
 import { uid, useStore } from '../lib/store'
 import { toast } from '../lib/toast'
 
@@ -101,11 +102,16 @@ export default function Mobility() {
     if (text) set((v) => (v.point === point ? { ...v, text } : v))
   }
   const changeMode = (m) => { setMode(m); if (from.point && to.point) run(from, to, m) }
+  const onGround = useRef(null)
+  useEffect(() => { onGround.current = pick })
+  useScene(useMemo(() => ({
+    markers: markers.map((m) => ({ ...m, tone: m.id === 'a' ? 'brand' : 'gold' })), route: result?.line, onGround: (p) => onGround.current(p),
+  }), [markers, result]))
   const swap = () => { setFrom(to); setTo(from); setChoices({}); if (from.point && to.point) run(to, from, mode) }
   const save = () => { if (setSaved((l) => [{ id: uid(), from, to, mode }, ...l].slice(0, 20))) toast('Rute disimpan') }
 
   return (
-    <Page title="Cari rute" lead="Isi asal dan tujuan, atau ketuk dua titik di peta.">
+    <Page size="lg" title="Cari rute" lead="Ketuk dua titik langsung di kota, atau isi asal dan tujuan di bawah.">
       <div className="grid gap-8 lg:grid-cols-[22rem_1fr]">
         <div>
           <form onSubmit={submit} className="space-y-4">

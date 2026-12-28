@@ -11,14 +11,17 @@ import { shrinkImage } from '../lib/files'
 import { ageText, date, isoDay } from '../lib/format'
 import { printSheet } from '../lib/print'
 import { NONE } from '../lib/reports'
+import { useScene } from '../lib/useScene'
 import { useStore } from '../lib/store'
 import { toast } from '../lib/toast'
 
 const CATS = ['anak']
+const SCENE = { dome: { point: [-7.33645, 108.22145], r: 34, tone: 'gold' } }
 
 export default function ChildSafety() {
   const [children, setChildren] = useStore('children', NONE)
   const [id, setId] = useState(null)
+  useScene(SCENE)
   const child = children.find((c) => c.id === id) ?? children[0]
   const patch = (p) => setChildren((l) => l.map((c) => (c.id === child.id ? { ...c, ...p } : c)))
   const photo = async (e) => {

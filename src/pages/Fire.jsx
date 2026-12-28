@@ -4,9 +4,12 @@ import ReportCenter from '../components/ReportCenter'
 import { LoadState, Page, Section, Stats } from '../components/ui'
 import { FIRE } from '../data/checklists'
 import { num } from '../lib/format'
+import { useScene } from '../lib/useScene'
 import { compass, useDistrict, useWeather } from '../lib/weather'
 
 const CATS = ['kebakaran']
+// Garis di udara mengikuti arah dan kecepatan angin saat ini.
+const SCENE = { wind: true, pulse: { point: [-7.338, 108.2145], tone: 'danger' } }
 const STEPS = [
   ['Teriakkan kebakaran dan keluarkan semua orang', 'Jangan kembali untuk mengambil barang.'],
   ['Telepon 112 atau 113', 'Sebut alamat dan patokan, apa yang terbakar, dan apakah ada orang di dalam.'],
@@ -20,6 +23,7 @@ export default function Fire() {
   const [district] = useDistrict()
   const weather = useWeather(district)
   const w = weather.data?.now
+  useScene(SCENE)
   return (
     <Page title="Pemadam kebakaran" lead="Yang harus dilakukan saat ada api, dan cara mencegahnya dari rumah.">
       <CallList ids={['damkar', 'gece']} />
@@ -30,7 +34,7 @@ export default function Fire() {
           ))}
         </ol>
       </Section>
-      <Section title="Kondisi angin sekarang" note={`Kecamatan ${district}. Udara kering dan angin kencang membuat api lebih cepat merambat.`}>
+      <Section title="Kondisi angin sekarang" note={`Kecamatan ${district}. Garis yang melintas di kota mengikuti arah dan kecepatan angin ini.`}>
         {w ? <Stats items={[['Angin', `${num(w.wind)} km/jam`, `dari ${compass(w.windDir)}`], ['Embusan terkuat', `${num(w.gust)} km/jam`], ['Kelembapan', `${w.humidity}%`], ['Suhu', `${Math.round(w.temp)}°`]]} /> : <LoadState failed={weather.failed} />}
       </Section>
       <Section title="Cek rumah kamu" note="Centang yang sudah aman. Ulangi pemeriksaannya beberapa bulan sekali."><Checklist storeKey="check:fire" items={FIRE} unit="sudah aman" /></Section>

@@ -80,10 +80,10 @@ function Stream({ camera, onRetry }) {
 
   return (
     <figure>
-      <div ref={frame} className="relative aspect-video overflow-hidden rounded-xl bg-ink">
+      <div ref={frame} className="relative aspect-video overflow-hidden crest border border-line bg-night">
         <video ref={video} muted playsInline autoPlay className="size-full object-contain" aria-label={`Siaran CCTV ${camera.name}`} />
         {state !== 'live' && (
-          <div className="absolute inset-0 grid place-items-center bg-ink p-4 text-center text-[15px] text-white">
+          <div className="absolute inset-0 grid place-items-center bg-night p-4 text-center text-[15px] text-white">
             {state === 'loading' ? <p role="status">Menyambungkan…</p> : (
               <div>
                 <p>Kamera ini sedang tidak mengirim siaran.</p>
