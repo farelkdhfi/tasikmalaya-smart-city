@@ -114,7 +114,7 @@ export default function Home() {
   return (
     <div ref={stage}>
       <section data-view="/" className="relative flex min-h-[calc(100svh-7.5rem)] flex-col justify-between lg:min-h-[calc(100svh-4rem)]">
-        <div className="absolute inset-0 bg-[linear-gradient(100deg,rgb(0_0_0/0.82)_0%,rgb(0_0_0/0.45)_38%,transparent_62%)]" />
+        <div className="absolute inset-0 bg-[linear-gradient(100deg,rgb(0_0_0/0.9)_0%,rgb(0_0_0/0.62)_36%,transparent_66%)]" />
         <div className="scrim absolute inset-x-0 bottom-0 h-72" />
         <StageTools />
         <div className="relative mx-auto w-full max-w-6xl px-4 pt-8 sm:px-6 md:pt-12">

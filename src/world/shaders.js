@@ -46,7 +46,7 @@ export const building = {
         float on=step(.66,hash(id+seed*91.));
         vec3 warm=mix(vec3(1.,.78,.36),vec3(1.,.95,.86),step(.72,hash(id.yx+seed*37.)));
         // Dari jauh jendela melebur jadi pendar rata-rata.
-        col+=uNight*warm*mix(.05+.34*seed*seed*seed,win*on*2.6,lod);
+        col+=uNight*warm*mix(.05+.34*seed*seed*seed,win*on*2.1,lod);
       }
       float rim=roof?0.:smoothstep(.16,.0,vInfo.y-vW.y);
       col+=vec3(1.,.76,.42)*rim*(.04+.3*uNight)*step(1.1,vInfo.y);
@@ -72,11 +72,42 @@ export const road = {
       float c=cars(vF.x*dir, uTime*.55, 3.+side)*body;
       vec3 light=side>0.?vec3(1.,.9,.66):vec3(1.,.24,.2);
       float far=smoothstep(900.,250.,length(vW-cameraPosition));
-      vec3 col=uRoad*(uAmb+uSunCol*max(uSunDir.y,0.))+vec3(1.,.56,.17)*uNight*(.28+1.*smoothstep(.55,1.,lane));
-      col+=light*c*far*(.25+1.9*uNight);
+      vec3 col=uRoad*(uAmb+uSunCol*max(uSunDir.y,0.))+vec3(1.,.5,.13)*uNight*(.14+.95*smoothstep(.66,1.,lane));
+      col+=light*c*far*(.3+1.8*uNight);
       gl_FragColor=vec4(finish(col,vW),1.);
       #include <colorspace_fragment>
     }`,
+}
+
+// Cahaya lampu jalan yang tumpah ke tanah di kiri kanan jalan utama.
+export const halo = {
+  vertexShader: road.vertexShader,
+  fragmentShader: /* glsl */`
+    ${NOISE}${ENV}
+    varying vec3 vF; varying vec3 vW;
+    void main(){
+      float a=pow(max(0.,1.-abs(vF.y)),2.2);
+      a*=.72+.28*sin(vF.x*.7);
+      float d=length(vW-cameraPosition);
+      gl_FragColor=vec4(vec3(1.,.5,.14),a*(.12+.62*uNight)*exp(-pow(d/1100.,2.)));
+    }`,
+}
+
+// Titik cahaya di sebagian atap.
+export const lamp = {
+  vertexShader: /* glsl */`
+    uniform float uPx; uniform float uGrow; uniform float uNight; uniform float uTime; varying float vA; varying float vS;
+    void main(){
+      vec4 m=modelViewMatrix*vec4(position,1.);
+      vS=fract(position.x*7.31+position.z*3.17);
+      float d=-m.z; float raw=uPx*(2.6+3.6*vS)/d;
+      gl_PointSize=clamp(raw,2.5,64.);
+      vA=smoothstep(.85,1.,uGrow)*uNight*min(1.,raw/3.)*exp(-pow(d/800.,1.4))*(.82+.18*sin(uTime*1.3+vS*40.));
+      gl_Position=projectionMatrix*m;
+    }`,
+  fragmentShader: /* glsl */`
+    varying float vA; varying float vS;
+    void main(){ float r=length(gl_PointCoord-.5)*2.; float g=pow(max(0.,1.-r),2.)*.34+smoothstep(.26,.0,r)*.9; vec3 c=mix(vec3(1.,.62,.24),vec3(1.,.93,.8),step(.7,vS)); gl_FragColor=vec4(c,g*vA); }`,
 }
 
 export const flat = {

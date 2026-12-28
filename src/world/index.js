@@ -1,12 +1,8 @@
 import {
   AdditiveBlending, BackSide, BoxGeometry, BufferAttribute, BufferGeometry, Color, CylinderGeometry, DoubleSide, DynamicDrawUsage, Group, InstancedBufferAttribute,
-  InstancedBufferGeometry, InstancedMesh, LineBasicMaterial, LineSegments, Matrix4, Mesh, MeshBasicMaterial, PerspectiveCamera, PlaneGeometry, Scene, ShaderMaterial,
-  SphereGeometry, HalfFloatType, Vector2, Vector3, Vector4, WebGLRenderer, WebGLRenderTarget,
+  InstancedBufferGeometry, InstancedMesh, LineBasicMaterial, LineSegments, Matrix4, Mesh, MeshBasicMaterial, PerspectiveCamera, PlaneGeometry, Points, Scene, ShaderMaterial,
+  SphereGeometry, Vector2, Vector3, Vector4, WebGLRenderer,
 } from 'three'
-import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js'
-import { OutputPass } from 'three/addons/postprocessing/OutputPass.js'
-import { RenderPass } from 'three/addons/postprocessing/RenderPass.js'
-import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js'
 import { ORIGIN, tileOf, toLatLng, toWorld } from './geo'
 import * as S from './shaders'
 import { palette } from './sky'
@@ -39,7 +35,6 @@ export class World {
     this.drag = { az: 0, pol: 0, vaz: 0, r: 1 }
     this.markers = new Map(); this.extras = new Group(); this.scene.add(this.extras)
     this.buildStatic()
-    if (!mobile) this.buildGlow()
     this.bindInput()
     this.resize = this.resize.bind(this)
     this.observer = new ResizeObserver(this.resize); this.observer.observe(canvas)
@@ -48,16 +43,6 @@ export class World {
     this.last = performance.now()
     this.raf = requestAnimationFrame(this.frame)
     this.loadTiles()
-  }
-
-  // Pendar cahaya lampu kota. Bagian pertama yang dimatikan kalau perangkat kewalahan.
-  buildGlow() {
-    const target = new WebGLRenderTarget(4, 4, { type: HalfFloatType, samples: 4 })
-    this.composer = new EffectComposer(this.renderer, target)
-    this.composer.addPass(new RenderPass(this.scene, this.camera))
-    this.bloom = new UnrealBloomPass(new Vector2(4, 4), 0.42, 0.5, 0.62)
-    this.composer.addPass(this.bloom)
-    this.composer.addPass(new OutputPass())
   }
 
   mat(shader, uniforms = {}, opts = {}) {
@@ -101,6 +86,8 @@ export class World {
     this.greenMat = this.mat(S.flat, { uBase: { value: new Color('#12241a') }, uGlow: { value: 0 }, uWater: { value: 0 } }, { side: DoubleSide })
     this.waterMat = this.mat(S.flat, { uBase: { value: new Color('#17191a') }, uGlow: { value: 0.2 }, uWater: { value: 1 } }, { side: DoubleSide })
     this.minorMat = new LineBasicMaterial({ color: '#3a3733', transparent: true, opacity: 0.5 })
+    this.haloMat = this.glow(S.halo)
+    this.lampMat = this.glow(S.lamp, { uPx: { value: 1 } })
     this.lamp = new Color('#ff9d3a')
     this.streamMat = new LineBasicMaterial({ color: '#4b5052', transparent: true, opacity: 0.6 })
 
@@ -172,6 +159,8 @@ export class World {
     if (green.pos.length) add(new Mesh(this.geometry(green), this.greenMat))
     if (water.pos.length) add(new Mesh(this.geometry(water), this.waterMat))
     if (roads?.pos.length) add(new Mesh(this.geometry(roads, ['flow', 'uv']), this.roadMat))
+    if (roads?.halo.length) add(new Mesh(this.geometry({ pos: roads.halo, uv: roads.haloUv, index: roads.haloIndex }, ['flow', 'uv']), this.haloMat))
+    if (buildings?.lamps.length) add(new Points(this.geometry({ pos: buildings.lamps }), this.lampMat))
     if (roads?.minor.length) add(new LineSegments(this.geometry({ pos: roads.minor }), this.minorMat))
     if (streams.length) add(new LineSegments(this.geometry({ pos: streams }), this.streamMat))
     if (buildings?.pos.length) add(new Mesh(this.geometry(buildings, ['info', 'info']), this.buildingMat))
@@ -388,10 +377,7 @@ export class World {
     this.w = w; this.h = h
     this.renderer.setPixelRatio(this.dpr)
     this.renderer.setSize(w, h, false)
-    if (this.composer) {
-      this.composer.setPixelRatio(this.dpr); this.composer.setSize(w, h)
-      this.bloom.setSize((w * this.dpr) / 2, (h * this.dpr) / 2)
-    }
+    this.lampMat.uniforms.uPx.value = h * this.dpr
     this.camera.aspect = w / h
     this.dirty = true
   }
@@ -429,7 +415,7 @@ export class World {
     else u.uSunDir.value.set(Math.cos(a), Math.max(el, 0.02), 0.35).normalize()
     u.uCloud.value = l.cloud
     // Malam hari jalan lingkungan menyala seperti deretan lampu jalan.
-    this.minorMat.color.copy(this.colors.road).multiplyScalar(1.5).lerp(this.lamp, u.uNight.value); this.minorMat.opacity = 0.3 + 0.35 * u.uNight.value
+    this.minorMat.color.copy(this.colors.road).multiplyScalar(1.5).lerp(this.lamp, u.uNight.value); this.minorMat.opacity = 0.3 + 0.5 * u.uNight.value
     this.renderer.setClearColor(this.colors.fog)
   }
 
@@ -531,8 +517,7 @@ export class World {
     this.dirty = false
     if ((this.tick = (this.tick ?? 0) + 1) % 8 === 1 || this.still) this.measure()
     this.updateSky(dt); this.updateCamera(dt); this.updateEffects(dt)
-    if (this.composer) this.composer.render(dt)
-    else this.renderer.render(this.scene, this.camera)
+    this.renderer.render(this.scene, this.camera)
     this.updateLabels()
     this.adapt(raw)
   }
@@ -544,8 +529,7 @@ export class World {
     this.slow = this.frameMs > 30 ? this.slow + 1 : 0
     if (this.slow > 50) {
       this.slow = 0; this.frameMs = 20
-      if (this.composer) { this.composer.dispose(); this.bloom.dispose(); this.composer = null; this.resize() }
-      else if (this.dpr > 0.8) { this.dpr = Math.max(0.75, this.dpr * 0.78); this.resize() }
+      if (this.dpr > 0.8) { this.dpr = Math.max(0.75, this.dpr * 0.78); this.resize() }
       else this.city.children.forEach((c) => { if (c.material === this.minorMat) c.visible = false })
     }
   }
@@ -556,7 +540,6 @@ export class World {
     this.worker?.terminate(); this.observer.disconnect()
     this.setMarkers([])
     this.scene.traverse((o) => { o.geometry?.dispose(); o.material?.dispose?.() })
-    this.composer?.dispose(); this.bloom?.dispose()
     this.renderer.dispose()
   }
 }

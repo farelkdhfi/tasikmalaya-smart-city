@@ -15,7 +15,7 @@ function buildingHeight(area, seed, tagged) {
 }
 
 function buildings(layer, project, minArea) {
-  const pos = []; const info = []; const index = []
+  const pos = []; const info = []; const index = []; const lamps = []
   const { extent } = layer
   for (let i = 0; i < layer.length; i++) {
     const f = layer.feature(i)
@@ -44,18 +44,19 @@ function buildings(layer, project, minArea) {
         index.push(at, at + 2, at + 1, at, at + 3, at + 2)
         u += len
       }
+      if (seed > 0.92) lamps.push(ring[0].x, h + 0.35, ring[0].y)
       const at = pos.length / 3
       for (const p of ring) { pos.push(p.x, h, p.y); info.push(-1, h, seed) }
       for (const [a, b, c] of ShapeUtils.triangulateShape(ring, [])) index.push(at + a, at + c, at + b)
     }
   }
-  return { pos: new Float32Array(pos), info: new Float32Array(info), index: new Uint32Array(index) }
+  return { pos: new Float32Array(pos), info: new Float32Array(info), index: new Uint32Array(index), lamps: new Float32Array(lamps) }
 }
 
 const WIDTH = { motorway: 2.6, trunk: 2.4, primary: 2, secondary: 1.7, tertiary: 1.3 }
 
 function roads(layer, project, withMinor) {
-  const pos = []; const uv = []; const index = []; const minor = []
+  const pos = []; const uv = []; const index = []; const minor = []; const halo = []; const haloUv = []; const haloIndex = []
   for (let i = 0; i < layer.length; i++) {
     const f = layer.feature(i)
     const kind = f.properties.class
@@ -77,11 +78,15 @@ function roads(layer, project, withMinor) {
         pos.push(ax + nx, 0.1, az + nz, ax - nx, 0.1, az - nz, bx + nx, 0.1, bz + nz, bx - nx, 0.1, bz - nz)
         uv.push(u, 1, w, u, -1, w, u + len, 1, w, u + len, -1, w)
         index.push(at, at + 2, at + 1, at + 1, at + 2, at + 3)
+        const k2 = 4.2; const h0 = halo.length / 3
+        halo.push(ax + nx * k2, 0.22, az + nz * k2, ax - nx * k2, 0.22, az - nz * k2, bx + nx * k2, 0.22, bz + nz * k2, bx - nx * k2, 0.22, bz - nz * k2)
+        haloUv.push(u, 1, w, u, -1, w, u + len, 1, w, u + len, -1, w)
+        haloIndex.push(h0, h0 + 2, h0 + 1, h0 + 1, h0 + 2, h0 + 3)
         u += len
       }
     }
   }
-  return { pos: new Float32Array(pos), uv: new Float32Array(uv), index: new Uint32Array(index), minor: new Float32Array(minor) }
+  return { pos: new Float32Array(pos), uv: new Float32Array(uv), index: new Uint32Array(index), minor: new Float32Array(minor), halo: new Float32Array(halo), haloUv: new Float32Array(haloUv), haloIndex: new Uint32Array(haloIndex) }
 }
 
 function areas(layers, project, y) {
