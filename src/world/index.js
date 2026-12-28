@@ -295,7 +295,7 @@ export class World {
     const xs = pts.map((p) => p[0]); const zs = pts.map((p) => p[2])
     const x = (Math.min(...xs) + Math.max(...xs)) / 2; const z = (Math.min(...zs) + Math.max(...zs)) / 2
     const span = Math.max(Math.max(...xs) - Math.min(...xs), (Math.max(...zs) - Math.min(...zs)) * 1.5, 40)
-    this.setView({ point: toLatLng(x, z), r: clamp(span * 1.25, 80, 1100), az: 0, pol: 36 })
+    this.setView({ point: toLatLng(x, z), r: clamp(span * 1.6, 90, 1200), az: 0, pol: 36 })
   }
 
   setArcs(arcs) {
@@ -474,6 +474,7 @@ export class World {
     const stage = document.querySelector('[data-showcase]') ? null : document.querySelector('[data-stage]')
     const box = stage?.getBoundingClientRect()
     this.stageBottom = box ? box.bottom : this.h
+    this.stageTop = Math.max(68, box ? box.top + 4 : 0)
     this.stageShift = box ? clamp(0.5 - (stage.offsetHeight / 2 + 40) / this.h, 0, 0.3) : 0
     this.reserved = [...document.querySelectorAll(stage || !document.querySelector('[data-showcase]') ? '[data-reserve]' : '[data-dock]')].map((e) => { const r = e.getBoundingClientRect(); return [r.left, r.top, r.right, r.bottom] })
   }
@@ -490,7 +491,7 @@ export class World {
       o.ring.scale.setScalar(11 * (o.data.scale ?? 1) * clamp(near / 130, 0.7, 6))
       if (!o.size.x) o.size.set(o.el.offsetWidth || 1, o.el.offsetHeight || 1)
       const box = [x - o.size.x / 2, y - o.size.y - 6, x + o.size.x / 2, y - 2]
-      const out = v.z > 1 || box[0] < 4 || box[2] > this.w - 4 || box[1] < 68 || box[3] > limit
+      const out = v.z > 1 || box[0] < 4 || box[2] > this.w - 4 || box[1] < (this.stageTop ?? 68) || box[3] > limit
       const hit = placed.some((p) => box[0] < p[2] + 4 && box[2] > p[0] - 4 && box[1] < p[3] + 3 && box[3] > p[1] - 3)
       const hide = out || hit
       if (hide !== o.hidden) { o.el.style.visibility = hide ? 'hidden' : 'visible'; o.hidden = hide }
